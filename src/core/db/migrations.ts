@@ -33,6 +33,8 @@ export async function migrateDatabase(db: SQLiteDatabase): Promise<void> {
 export async function resetDatabase(db: SQLiteDatabase): Promise<void> {
   await db.execAsync(`
     DROP TABLE IF EXISTS sync_queue;
+    DROP TABLE IF EXISTS block_rules;
+    DROP TABLE IF EXISTS history_events;
   `);
 
   await db.execAsync(SCHEMA);

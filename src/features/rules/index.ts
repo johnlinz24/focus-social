@@ -3,3 +3,5 @@ export { APPS, getSection } from './catalog';
 export type { AppDef, AppId, SectionDef, SectionId } from './catalog';
 export { DETECTION } from './detection';
 export type { AppDetection, SectionMatcher } from './detection';
+export { rulesRepo } from './rulesRepo';
+export type { BlockRule } from './rulesRepo';
