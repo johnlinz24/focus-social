@@ -5,3 +5,5 @@ export { DETECTION } from './detection';
 export type { AppDetection, SectionMatcher } from './detection';
 export { rulesRepo } from './rulesRepo';
 export type { BlockRule } from './rulesRepo';
+export { compilePolicy } from './policy';
+export type { BlockerPolicy } from './policy';
