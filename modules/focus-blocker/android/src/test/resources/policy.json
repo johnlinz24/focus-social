@@ -1,0 +1,370 @@
+{
+  "version": 1,
+  "apps": [
+    {
+      "appId": "instagram",
+      "packages": [
+        "com.instagram.android"
+      ],
+      "tabBarViewIds": [
+        "com.instagram.android:id/tab_bar"
+      ]
+    },
+    {
+      "appId": "tiktok",
+      "packages": [
+        "com.zhiliaoapp.musically",
+        "com.ss.android.ugc.trill"
+      ],
+      "tabBarViewIds": [
+        "com.zhiliaoapp.musically:id/main_bottom_tab",
+        "com.ss.android.ugc.trill:id/main_bottom_tab"
+      ]
+    },
+    {
+      "appId": "facebook",
+      "packages": [
+        "com.facebook.katana"
+      ],
+      "tabBarViewIds": [
+        "com.facebook.katana:id/tab_bar"
+      ]
+    },
+    {
+      "appId": "messenger",
+      "packages": [
+        "com.facebook.orca"
+      ],
+      "tabBarViewIds": []
+    },
+    {
+      "appId": "x",
+      "packages": [
+        "com.twitter.android"
+      ],
+      "tabBarViewIds": [
+        "com.twitter.android:id/bottom_navigation"
+      ]
+    },
+    {
+      "appId": "linkedin",
+      "packages": [
+        "com.linkedin.android"
+      ],
+      "tabBarViewIds": [
+        "com.linkedin.android:id/bottom_navigation"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "instagram.app",
+      "appId": "instagram",
+      "label": "Whole app",
+      "isMessages": false,
+      "wholeApp": true,
+      "matcher": null
+    },
+    {
+      "id": "instagram.reels",
+      "appId": "instagram",
+      "label": "Reels",
+      "isMessages": false,
+      "wholeApp": false,
+      "matcher": {
+        "viewIds": [
+          "com.instagram.android:id/clips_viewer_view_pager"
+        ],
+        "selectedTabLabels": [
+          "Reels"
+        ]
+      }
+    },
+    {
+      "id": "instagram.feed",
+      "appId": "instagram",
+      "label": "Home feed",
+      "isMessages": false,
+      "wholeApp": false,
+      "matcher": {
+        "viewIds": [
+          "com.instagram.android:id/feed_tab"
+        ],
+        "selectedTabLabels": [
+          "Home"
+        ]
+      }
+    },
+    {
+      "id": "instagram.stories",
+      "appId": "instagram",
+      "label": "Stories",
+      "isMessages": false,
+      "wholeApp": false,
+      "matcher": {
+        "viewIds": [
+          "com.instagram.android:id/reel_viewer_root"
+        ]
+      }
+    },
+    {
+      "id": "instagram.explore",
+      "appId": "instagram",
+      "label": "Explore",
+      "isMessages": false,
+      "wholeApp": false,
+      "matcher": {
+        "selectedTabLabels": [
+          "Search and explore"
+        ]
+      }
+    },
+    {
+      "id": "instagram.messages",
+      "appId": "instagram",
+      "label": "Messages",
+      "isMessages": true,
+      "wholeApp": false,
+      "matcher": {
+        "viewIds": [
+          "com.instagram.android:id/direct_inbox_container"
+        ],
+        "contentDescriptions": [
+          "Messenger",
+          "Direct"
+        ]
+      }
+    },
+    {
+      "id": "tiktok.app",
+      "appId": "tiktok",
+      "label": "Whole app",
+      "isMessages": false,
+      "wholeApp": true,
+      "matcher": null
+    },
+    {
+      "id": "tiktok.foryou",
+      "appId": "tiktok",
+      "label": "For You",
+      "isMessages": false,
+      "wholeApp": false,
+      "matcher": {
+        "selectedTabLabels": [
+          "For You"
+        ]
+      }
+    },
+    {
+      "id": "tiktok.following",
+      "appId": "tiktok",
+      "label": "Following",
+      "isMessages": false,
+      "wholeApp": false,
+      "matcher": {
+        "selectedTabLabels": [
+          "Following"
+        ]
+      }
+    },
+    {
+      "id": "tiktok.friends",
+      "appId": "tiktok",
+      "label": "Friends",
+      "isMessages": false,
+      "wholeApp": false,
+      "matcher": {
+        "selectedTabLabels": [
+          "Friends"
+        ]
+      }
+    },
+    {
+      "id": "tiktok.inbox",
+      "appId": "tiktok",
+      "label": "Inbox",
+      "isMessages": true,
+      "wholeApp": false,
+      "matcher": {
+        "selectedTabLabels": [
+          "Inbox"
+        ]
+      }
+    },
+    {
+      "id": "facebook.app",
+      "appId": "facebook",
+      "label": "Whole app",
+      "isMessages": false,
+      "wholeApp": true,
+      "matcher": null
+    },
+    {
+      "id": "facebook.feed",
+      "appId": "facebook",
+      "label": "Feed",
+      "isMessages": false,
+      "wholeApp": false,
+      "matcher": {
+        "selectedTabLabels": [
+          "Home"
+        ]
+      }
+    },
+    {
+      "id": "facebook.reels",
+      "appId": "facebook",
+      "label": "Reels & Video",
+      "isMessages": false,
+      "wholeApp": false,
+      "matcher": {
+        "selectedTabLabels": [
+          "Video",
+          "Reels"
+        ]
+      }
+    },
+    {
+      "id": "facebook.stories",
+      "appId": "facebook",
+      "label": "Stories",
+      "isMessages": false,
+      "wholeApp": false,
+      "matcher": {
+        "contentDescriptions": [
+          "Story viewer"
+        ]
+      }
+    },
+    {
+      "id": "facebook.marketplace",
+      "appId": "facebook",
+      "label": "Marketplace",
+      "isMessages": false,
+      "wholeApp": false,
+      "matcher": {
+        "selectedTabLabels": [
+          "Marketplace"
+        ]
+      }
+    },
+    {
+      "id": "messenger.app",
+      "appId": "messenger",
+      "label": "Whole app",
+      "isMessages": true,
+      "wholeApp": true,
+      "matcher": null
+    },
+    {
+      "id": "x.app",
+      "appId": "x",
+      "label": "Whole app",
+      "isMessages": false,
+      "wholeApp": true,
+      "matcher": null
+    },
+    {
+      "id": "x.foryou",
+      "appId": "x",
+      "label": "For You",
+      "isMessages": false,
+      "wholeApp": false,
+      "matcher": {
+        "selectedTabLabels": [
+          "For you"
+        ]
+      }
+    },
+    {
+      "id": "x.following",
+      "appId": "x",
+      "label": "Following",
+      "isMessages": false,
+      "wholeApp": false,
+      "matcher": {
+        "selectedTabLabels": [
+          "Following"
+        ]
+      }
+    },
+    {
+      "id": "x.explore",
+      "appId": "x",
+      "label": "Explore",
+      "isMessages": false,
+      "wholeApp": false,
+      "matcher": {
+        "selectedTabLabels": [
+          "Search and Explore"
+        ]
+      }
+    },
+    {
+      "id": "x.messages",
+      "appId": "x",
+      "label": "Messages",
+      "isMessages": true,
+      "wholeApp": false,
+      "matcher": {
+        "selectedTabLabels": [
+          "Direct Messages"
+        ]
+      }
+    },
+    {
+      "id": "linkedin.app",
+      "appId": "linkedin",
+      "label": "Whole app",
+      "isMessages": false,
+      "wholeApp": true,
+      "matcher": null
+    },
+    {
+      "id": "linkedin.feed",
+      "appId": "linkedin",
+      "label": "Feed",
+      "isMessages": false,
+      "wholeApp": false,
+      "matcher": {
+        "selectedTabLabels": [
+          "Home"
+        ]
+      }
+    },
+    {
+      "id": "linkedin.video",
+      "appId": "linkedin",
+      "label": "Video",
+      "isMessages": false,
+      "wholeApp": false,
+      "matcher": {
+        "selectedTabLabels": [
+          "Video"
+        ]
+      }
+    },
+    {
+      "id": "linkedin.messaging",
+      "appId": "linkedin",
+      "label": "Messaging",
+      "isMessages": true,
+      "wholeApp": false,
+      "matcher": {
+        "contentDescriptions": [
+          "Messaging"
+        ]
+      }
+    }
+  ],
+  "normalBlocks": [
+    {
+      "sectionId": "instagram.reels",
+      "note": "I lose an hour every night."
+    },
+    {
+      "sectionId": "tiktok.app",
+      "note": null
+    }
+  ]
+}

@@ -48,3 +48,4 @@ graphify-out
 
 # Claude Code local settings (machine-specific hooks, e.g. graphify)
 .claude/settings.local.json
+/modules/*/android/build

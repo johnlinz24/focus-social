@@ -1,0 +1,189 @@
+package expo.modules.focusblocker
+
+import android.accessibilityservice.AccessibilityService
+import android.graphics.Rect
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
+
+/**
+ * Watches which screen of the covered apps is in front and shows or hides the block screen. Runs without JS: it
+ * decides from the stored policy and session alone.
+ */
+class BlockerAccessibilityService : AccessibilityService() {
+  private val handler = Handler(Looper.getMainLooper())
+  private lateinit var store: BlockerStore
+  private lateinit var overlay: BlockOverlay
+  private var currentPackage: String? = null
+  private var currentCover: BlockDecision.Cover? = null
+  private val evaluate = Runnable { evaluateNow() }
+
+  override fun onServiceConnected() {
+    store = BlockerStore(this)
+    overlay = BlockOverlay(this, onGoBack = ::goBack, onLetMeIn = ::letMeIn)
+    instance = this
+  }
+
+  override fun onDestroy() {
+    instance = null
+    if (::overlay.isInitialized) overlay.hide()
+    handler.removeCallbacksAndMessages(null)
+    super.onDestroy()
+  }
+
+  override fun onInterrupt() = Unit
+
+  override fun onAccessibilityEvent(event: AccessibilityEvent) {
+    val pkg = event.packageName?.toString() ?: return
+    if (pkg == packageName) return // our own block screen
+    val covered = pkg in store.policy.allPackages
+    if (!covered) {
+      // Another app (or the launcher) came to the front: the block screen goes away with the blocked app.
+      if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && !isSystemUi(pkg)) {
+        currentPackage = null
+        handler.removeCallbacks(evaluate)
+        hideCover()
+      }
+      return
+    }
+    currentPackage = pkg
+    handler.removeCallbacks(evaluate)
+    handler.postDelayed(evaluate, DEBOUNCE_MS)
+  }
+
+  /** Re-runs the decision for the app in front, e.g. after the policy or the session changed. */
+  fun refresh() {
+    handler.removeCallbacks(evaluate)
+    handler.post(evaluate)
+  }
+
+  private fun evaluateNow() {
+    val pkg = currentPackage ?: return hideCover()
+    val policy = store.policy
+    val app = policy.appForPackage(pkg) ?: return hideCover()
+    val root = findRoot(pkg) ?: return
+    val nodes = ArrayList<NodeInfo>(MAX_NODES)
+    val tabBarTop = collect(root, nodes, app.tabBarViewIds)
+
+    val now = SystemClock.elapsedRealtime()
+    val clock = store.sessionClock(now)
+    val info = clock?.phaseAt(now)
+    val session = info?.let { ActiveSession(it.phase, clock.blockMessages) }
+    val allowances = store.allowances
+    val matched = Matcher.match(policy, pkg, nodes)
+    val decision = Decision.decide(policy, pkg, matched, session, allowances, now)
+
+    scheduleRecheck(now, info, allowances, app.appId)
+
+    when (decision) {
+      is BlockDecision.Hide -> hideCover()
+      is BlockDecision.Cover -> {
+        currentCover = decision
+        val section = policy.section(decision.sectionId)
+        val appLabel = APP_LABELS[app.appId] ?: app.appId
+        val content = if (clock != null && info != null && info.phase == Phase.WORK) {
+          val until = SessionText.clockTime(System.currentTimeMillis() + info.remainingMs)
+          val next = if (info.lastLap) "Done at $until" else "Break at $until"
+          val scope = if (decision.fullScreen) "Everything is blocked" else "Only messages are open"
+          CoverContent(
+            key = "session:${decision.sectionId}:${clock.paused}:$until",
+            title = if (clock.paused) "${clock.setName} is paused." else "${clock.setName}.\n$next.",
+            body = if (clock.paused) "$scope while it's paused." else "$scope until then.",
+            note = null, noteBy = null, allowBypass = false,
+          )
+        } else {
+          val what = if (section == null || section.wholeApp) appLabel else "$appLabel ${section.label}"
+          CoverContent(
+            key = "rule:${decision.sectionId}",
+            title = "$what is blocked.",
+            body = null,
+            note = decision.note,
+            noteBy = decision.note?.let { "You, blocking ${section?.takeUnless { s -> s.wholeApp }?.label ?: appLabel}" },
+            allowBypass = decision.allowBypass,
+          )
+        }
+        val height = if (decision.fullScreen) null else tabBarTop
+        overlay.show(content, height)
+      }
+    }
+  }
+
+  private fun hideCover() {
+    currentCover = null
+    if (::overlay.isInitialized) overlay.hide()
+  }
+
+  /** Come back when an allowance runs out or the session phase ends, even if the screen doesn't change. */
+  private fun scheduleRecheck(now: Long, info: PhaseInfo?, allowances: Map<String, Long>, appId: String) {
+    handler.removeCallbacks(recheck)
+    val times = buildList {
+      if (info != null && info.phase != Phase.DONE) add(now + info.remainingMs)
+      allowances.filter { (id, until) -> id.startsWith("$appId.") && until > now }.values.forEach { add(it) }
+    }
+    val next = times.minOrNull() ?: return
+    handler.postDelayed(recheck, (next - now + 50).coerceAtLeast(50))
+  }
+
+  private val recheck = Runnable { evaluateNow() }
+
+  private fun goBack() {
+    val cover = currentCover
+    hideCover()
+    val action = if (cover?.fullScreen == true) GLOBAL_ACTION_HOME else GLOBAL_ACTION_BACK
+    performGlobalAction(action)
+  }
+
+  private fun letMeIn() {
+    val cover = currentCover ?: return
+    val now = SystemClock.elapsedRealtime()
+    store.allow(cover.sectionId, now + ALLOWANCE_MS, now)
+    store.appendEvent("bypass", sectionId = cover.sectionId, note = cover.note)
+    hideCover()
+    refresh()
+  }
+
+  private fun findRoot(pkg: String): AccessibilityNodeInfo? {
+    rootInActiveWindow?.let { if (it.packageName?.toString() == pkg) return it }
+    return windows
+      .filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
+      .mapNotNull { it.root }
+      .firstOrNull { it.packageName?.toString() == pkg }
+  }
+
+  /** Breadth-first walk (capped); returns the top of the tab bar in screen pixels if one was found. */
+  private fun collect(root: AccessibilityNodeInfo, out: MutableList<NodeInfo>, tabBarIds: List<String>): Int? {
+    val queue = ArrayDeque<AccessibilityNodeInfo>().apply { add(root) }
+    var tabTop: Int? = null
+    val rect = Rect()
+    while (queue.isNotEmpty() && out.size < MAX_NODES) {
+      val n = queue.removeFirst()
+      val id = n.viewIdResourceName
+      out += NodeInfo(id, n.contentDescription?.toString(), n.text?.toString(), n.isSelected)
+      if (tabTop == null && id != null && id in tabBarIds) {
+        n.getBoundsInScreen(rect)
+        if (rect.height() > 0) tabTop = rect.top
+      }
+      for (i in 0 until n.childCount) n.getChild(i)?.let(queue::add)
+    }
+    return tabTop
+  }
+
+  private fun isSystemUi(pkg: String) = pkg == "com.android.systemui" || pkg.startsWith("com.samsung.android.app.cocktail")
+
+  companion object {
+    private const val DEBOUNCE_MS = 150L
+    private const val MAX_NODES = 400
+    const val ALLOWANCE_MS = 300_000L
+
+    private val APP_LABELS = mapOf(
+      "instagram" to "Instagram", "tiktok" to "TikTok", "facebook" to "Facebook",
+      "messenger" to "Messenger", "x" to "X", "linkedin" to "LinkedIn",
+    )
+
+    @Volatile var instance: BlockerAccessibilityService? = null
+      private set
+  }
+}

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="focus_blocker_service_label">Focus Social blocker</string>
+    <string name="focus_blocker_accessibility_description">Focus Social reads which screen of Instagram, TikTok, Facebook, Messenger, X and LinkedIn is open, so it can cover the sections you chose to block. It reads nothing else and sends nothing off the phone.</string>
+</resources>

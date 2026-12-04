@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Note to Self" palette, same values as src/shared/theme/palette.js. -->
+<resources>
+    <color name="fb_paper">#1F1E1B</color>
+    <color name="fb_ink">#EFEAE0</color>
+    <color name="fb_muted">#9A958A</color>
+    <color name="fb_edge">#6E6A61</color>
+    <color name="fb_pen">#8EA8F5</color>
+    <color name="fb_pencil">#E07A6A</color>
+</resources>
