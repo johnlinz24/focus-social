@@ -1,18 +1,18 @@
 {
   "expo": {
-    "name": "Expo Boilerplate",
-    "slug": "expo-boilerplate",
+    "name": "Focus Social",
+    "slug": "focus-social",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "expoboilerplate",
+    "scheme": "focussocial",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.example.app"
+      "bundleIdentifier": "com.focussocial.app"
     },
     "android": {
-      "package": "com.example.app",
+      "package": "com.focussocial.app",
       "adaptiveIcon": {
         "backgroundColor": "#f8fafc",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
