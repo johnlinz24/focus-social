@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focus Social prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#1F1E1B; --paper-2:#2A2925; --paper-3:#34322D;
+  --ink:#EFEAE0; --graphite:#9A958A; --hair:#3A3833; --edge:#6E6A61;
+  --pen:#8EA8F5; --pencil:#E07A6A; --pencil-ink:#2A1512;
+  --radius:12px; --pill:999px;
+  --hand:"Kalam",cursive; --sans:"Public Sans",system-ui,sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+::selection{background:var(--pen);color:var(--paper)}
+html,body{height:100%}
+body{background:#141311;color:var(--ink);font:16px/1.5 var(--sans);display:flex;gap:40px;align-items:center;justify-content:center;padding:24px;flex-wrap:wrap}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--pen);outline-offset:3px;border-radius:6px}
+.tab-nums{font-variant-numeric:tabular-nums}
+
+/* demo panel (outside the phone) */
+.demo{width:260px;color:var(--graphite);font-size:14px}
+.demo h2{color:var(--ink);font-size:16px;font-weight:700;margin-bottom:6px}
+.demo p{margin-bottom:14px}
+.demo button{display:block;width:100%;text-align:left;padding:10px 12px;margin-bottom:6px;border:1px solid var(--hair);border-radius:10px;color:var(--ink)}
+.demo button:hover{background:#1c1b18}
+
+/* phone */
+.phone{width:390px;height:844px;background:var(--paper);border-radius:36px;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 10px #0b0b0a;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.statusbar{height:40px;flex:none;padding:12px 28px 0;font-size:13px;color:var(--graphite);display:flex;justify-content:space-between}
+.screen{flex:1;overflow-y:auto;padding:8px 24px 28px;scrollbar-width:thin;scrollbar-color:var(--hair) transparent}
+.screen::-webkit-scrollbar{width:4px}.screen::-webkit-scrollbar-thumb{background:var(--hair);border-radius:4px}
+.appbar{font-size:22px;font-weight:700;letter-spacing:-.01em;padding:12px 0 18px}
+
+/* nav: text only, Material active indicator */
+nav{height:76px;flex:none;border-top:1px solid var(--hair);display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding:0 8px 6px}
+nav button{height:48px;border-radius:var(--pill);font-size:15px;font-weight:500;color:var(--graphite);margin:0 4px}
+nav button[aria-current="page"]{background:var(--paper-3);color:var(--ink);font-weight:700}
+
+/* type */
+.lead{font-size:20px;font-weight:600;line-height:1.35;letter-spacing:-.01em}
+.muted{color:var(--graphite)}
+.small{font-size:14px}
+.section-h{font-size:14px;font-weight:600;color:var(--graphite);margin:34px 0 4px}
+.app-h{font-size:18px;font-weight:700;margin:30px 0 2px}
+.app-h:first-of-type{margin-top:6px}
+.hand{font-family:var(--hand);color:var(--pen);font-size:20px;line-height:1.35}
+.signed{font-size:14px;color:var(--graphite);margin-top:6px}
+.pencil{color:var(--pencil)}
+
+/* buttons */
+.btn{height:52px;padding:0 22px;border-radius:var(--pill);font-weight:700;font-size:16px;display:inline-flex;align-items:center;justify-content:center;transition:background .2s,opacity .2s}
+.btn-fill{background:var(--ink);color:var(--paper)}
+.btn-fill:hover{background:#fff}
+.btn-line{border:1.5px solid var(--edge);color:var(--ink)}
+.btn-line:hover{border-color:var(--graphite)}
+.btn-text{color:var(--ink);padding:0 12px}
+.btn[disabled]{opacity:.42;cursor:not-allowed}
+.row-actions{display:flex;gap:12px;margin-top:28px}
+.row-actions .btn{flex:1}
+.row-actions.stack{flex-direction:column;gap:8px}
+.row-actions.stack .btn{flex:none;width:100%}
+.row-actions .btn-text{flex:none}
+.full{width:100%}
+
+/* lines list (no cards) */
+.line{display:flex;gap:16px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--hair)}
+.line:last-child{border-bottom:0}
+.line .body{flex:1;min-width:0}
+.line .title{font-weight:600}
+.line .hand{font-size:18px;margin-top:2px}
+.line .meta{font-size:14px;color:var(--graphite)}
+
+/* Material-ish switch */
+.switch{flex:none;width:52px;height:32px;border-radius:var(--pill);border:2px solid var(--graphite);position:relative;margin-top:2px;transition:background .2s,border-color .2s}
+.switch::after{content:"";position:absolute;top:6px;left:6px;width:16px;height:16px;border-radius:50%;background:var(--graphite);transition:transform .25s var(--ease),width .25s,height .25s,top .25s,background .2s}
+.switch[aria-checked="true"]{background:var(--pencil);border-color:var(--pencil)}
+.switch[aria-checked="true"]::after{transform:translateX(20px);top:2px;left:4px;width:24px;height:24px;background:var(--pencil-ink)}
+.switch[disabled]{opacity:.4;cursor:not-allowed}
+
+/* focus screen */
+.timer{font-size:104px;font-weight:800;letter-spacing:-.04em;line-height:1;margin:10px 0 10px}
+.phase{font-size:18px;font-weight:700}
+.note-strip{margin-top:32px;padding:16px 18px 18px;background:var(--paper-2);border-radius:var(--radius);
+  background-image:linear-gradient(transparent 31px,var(--hair) 31px);background-size:100% 32px;background-position:0 14px}
+.note-strip .hand{font-size:22px;line-height:32px}
+.banner{font-size:14px;color:var(--ink);background:var(--paper-2);border-radius:var(--radius);padding:12px 14px;margin-bottom:18px}
+
+/* stepper */
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--edge);font-size:20px;font-weight:600}
+.stepper button[disabled]{opacity:.4;cursor:not-allowed}
+.stepper span{min-width:74px;text-align:center;font-weight:600}
+
+/* sheets & dialogs */
+.scrim{position:absolute;inset:0;background:rgba(10,10,9,.6);display:none;align-items:flex-end;z-index:20}
+.scrim.open{display:flex;animation:fade .2s var(--ease)}
+.sheet{width:100%;max-height:92%;overflow-y:auto;background:var(--paper-2);border-radius:24px 24px 0 0;padding:14px 24px 28px;animation:up .32s var(--ease)}
+.grip{width:36px;height:4px;border-radius:4px;background:var(--hair);margin:0 auto 18px}
+.sheet h3{font-size:20px;font-weight:700;margin-bottom:4px}
+label.field{display:block;font-size:14px;color:var(--graphite);margin:18px 0 6px}
+textarea{width:100%;min-height:112px;resize:none;background:var(--paper);border:1.5px solid var(--hair);border-radius:var(--radius);color:var(--pen);font:20px/1.4 var(--hand);padding:12px 14px;caret-color:var(--pen)}
+textarea:focus,input.text:focus{outline:none;border-color:var(--pen)}
+input.text{width:100%;height:52px;background:var(--paper);border:1.5px solid var(--edge);border-radius:var(--radius);color:var(--ink);font:600 17px var(--sans);padding:0 14px;caret-color:var(--pen)}
+.start-row .btn{height:44px;padding:0 18px;flex:none}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+
+/* the signature: pen underline that draws during a wait */
+.underlined{position:relative;display:inline}
+.penline{display:block;width:100%;height:14px;margin-top:2px;overflow:visible}
+.penline path{fill:none;stroke:var(--pen);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.penline.drawing path{transition:stroke-dashoffset 10s linear;stroke-dashoffset:0}
+.penline.done path{stroke-dashoffset:0}
+
+/* block screen over a stand-in app */
+.fakeapp{position:absolute;inset:0;background:#000;z-index:30;display:none;flex-direction:column}
+.fakeapp.open{display:flex}
+.fake-content{flex:1;position:relative;background:linear-gradient(#262626,#111)}
+.fake-content .fake-label{position:absolute;left:20px;bottom:24px;color:#ddd;font-size:14px}
+.faketabs{height:64px;background:#000;border-top:1px solid #262626;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;text-align:center;font-size:12px;color:#bbb}
+.faketabs button{height:64px;color:#bbb}
+.faketabs button[aria-current="true"]{color:#fff;font-weight:700}
+.cover{position:absolute;inset:0;background:var(--paper);padding:56px 28px 28px;display:flex;flex-direction:column;animation:fade .25s var(--ease)}
+.cover.full{bottom:0}
+.cover h2{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.cover .hand{font-size:28px;line-height:1.3;margin-top:28px}
+.cover .fact{margin-top:auto;font-size:15px;color:var(--graphite);margin-bottom:16px}
+.cover .btn{width:100%;margin-top:10px}
+
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}
+  .penline.drawing path{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+
+<aside class="demo" aria-label="Prototype controls">
+  <h2>Try it</h2>
+  <p>Stand-ins for things that happen outside Focus Social. Sample notes and history are made up.</p>
+  <button data-demo="reels">Open Instagram → Reels</button>
+  <button data-demo="foryou">Open TikTok → For You</button>
+  <button data-demo="skip">Skip to the next phase</button>
+  <button data-demo="onboarding">Show first-run setup</button>
+  <button data-demo="reset">Reset prototype</button>
+</aside>
+
+<div class="phone" id="phone">
+  <div class="statusbar"><span class="tab-nums" id="clock">22:14</span><span>84%</span></div>
+  <main class="screen" id="screen" tabindex="-1"></main>
+  <nav aria-label="Main">
+    <button data-tab="focus" aria-current="page">Focus</button>
+    <button data-tab="rules">Rules</button>
+    <button data-tab="history">History</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+
+  <div class="scrim" id="scrim" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+
+  <div class="fakeapp" id="fakeapp" aria-label="Stand-in social app">
+    <div class="fake-content" id="fakeContent"><span class="fake-label" id="fakeLabel"></span></div>
+    <div class="faketabs" id="faketabs"></div>
+  </div>
+</div>
+
+<script>
+const APPS=[
+  {id:'instagram',label:'Instagram',sections:[['app','Whole app'],['reels','Reels'],['feed','Home feed'],['stories','Stories'],['explore','Explore'],['messages','Messages',1]]},
+  {id:'tiktok',label:'TikTok',sections:[['app','Whole app'],['foryou','For You'],['following','Following'],['friends','Friends'],['inbox','Inbox',1]]},
+  {id:'facebook',label:'Facebook',sections:[['app','Whole app'],['feed','Feed'],['reels','Reels and video'],['stories','Stories'],['marketplace','Marketplace']]},
+  {id:'messenger',label:'Messenger',sections:[['app','Whole app',1]]},
+  {id:'x',label:'X',sections:[['app','Whole app'],['foryou','For You'],['following','Following'],['explore','Explore'],['messages','Messages',1]]},
+  {id:'linkedin',label:'LinkedIn',sections:[['app','Whole app'],['feed','Feed'],['video','Video'],['messaging','Messaging',1]]},
+];
+const label=id=>{const [a,s]=id.split('.');const app=APPS.find(x=>x.id===a);const sec=app.sections.find(x=>x[0]===s);return s==='app'?app.label:`${app.label} ${sec[1]}`};
+const secName=id=>{const [a,s]=id.split('.');const app=APPS.find(x=>x.id===a);return s==='app'?app.label:app.sections.find(x=>x[0]===s)[1]};
+
+const initial=()=>({
+  tab:'focus',
+  rules:{
+    'instagram.reels':{on:true,note:'I lose an hour every night and sleep late.',since:'Dec 4'},
+    'tiktok.foryou':{on:true,note:"It's never just one video.",since:'Dec 2'},
+    'x.foryou':{on:true,note:'Angry before breakfast. Not worth it.',since:'Nov 28'},
+    'instagram.stories':{on:false,note:'Comparing myself again.',since:'Nov 20'},
+  },
+  presets:[
+    {id:'study',name:'Study',work:50,brk:10,laps:3,msgs:true},
+    {id:'exercise',name:'Exercise',work:30,brk:15,laps:2,msgs:false},
+    {id:'project',name:'Project work',work:60,brk:5,laps:0,msgs:true},
+  ],
+  session:null, // {presetId, phase:'work'|'break', left:sec, lap, paused}
+  attempts:{'instagram.reels':3,'tiktok.foryou':1},
+  allow:{},
+  history:[
+    {day:'Today',t:'21:58',text:'Turned off TikTok Following',note:'Only for the cooking account.'},
+    {day:'Today',t:'20:40',text:'Let in to Instagram Reels for 5 min'},
+    {day:'Today',t:'19:05',text:'Finished Study, 3 laps'},
+    {day:'Yesterday',t:'23:12',text:'Ended Project work early, lap 1'},
+    {day:'Yesterday',t:'22:30',text:'Blocked X For You',note:'Angry before breakfast. Not worth it.'},
+  ],
+  perms:{notif:true,restricted:true,access:true,battery:true},
+});
+let S=initial();
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mmss=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+const nowStr=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const at=sec=>{const d=new Date(Date.now()+sec*1000);return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const penline=()=>`<svg class="penline" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 8 C 60 4, 120 11, 180 7 S 270 5, 298 8"/></svg>`;
+const blocked=()=>Object.entries(S.rules).filter(([,r])=>r.on);
+const locked=()=>!!S.session;
+const P=()=>S.session&&S.presets.find(x=>x.id===S.session.presetId);
+const lapsText=p=>p.laps?`${p.laps} ${p.laps===1?'lap':'laps'}`:'until you stop';
+const desc=p=>`${p.work} min work, ${p.brk} min break, ${lapsText(p)}`;
+const log=(text,note)=>S.history.unshift({day:'Today',t:nowStr(),text,note});
+
+/* ---------- screens ---------- */
+function focusScreen(){
+  const s=S.session;
+  if(!s){
+    const b=blocked();
+    return `<h1 class="appbar">Focus</h1>
+    ${!S.perms.access?`<p class="banner">Blocking is off. Accessibility for Focus Social is turned off in Android settings. <button class="btn-text pencil" data-act="onboarding" style="padding:0;font-weight:700">Turn it on</button></p>`:''}
+    <p class="lead">No session running. ${b.length?`${b.length} rules are on.`:'No rules are on.'}</p>
+    <h2 class="section-h">Start a focus set</h2>
+    ${S.presets.map(pr=>`<div class="line start-row"><div class="body"><div class="title">${esc(pr.name)}</div><div class="meta">${desc(pr)}. ${pr.msgs?'Messages blocked.':'Messages open.'}</div></div><button class="btn btn-fill" data-start="${pr.id}" aria-label="Start ${esc(pr.name)}">Start</button></div>`).join('')}
+    <h2 class="section-h">Blocked right now</h2>
+    ${b.length?b.map(([id,r])=>`<div class="line"><div class="body"><div class="title">${label(id)}</div>${r.note?`<div class="hand">${esc(r.note)}</div>`:''}</div></div>`).join(''):`<p class="muted" style="padding:14px 0">Nothing. Block a section in Rules.</p>`}`;
+  }
+  const work=s.phase==='work'; const p=P(); const last=p.laps&&s.lap>=p.laps;
+  const lapStr=p.laps?`lap ${s.lap} of ${p.laps}`:`lap ${s.lap}`;
+  const anyNote=blocked().find(([,r])=>r.note);
+  return `<h1 class="appbar">Focus</h1>
+    <div class="phase ${work?'pencil':''}">${esc(p.name)}: ${work?'work':'break'}, ${lapStr}${s.paused?' (paused)':''}</div>
+    <div class="timer tab-nums" aria-live="off">${mmss(s.left)}</div>
+    <p class="lead" style="font-weight:500">${work?(last?`Done at ${at(s.left)}. This is the last lap.`:`Break at ${at(s.left)} for ${p.brk} min.`):`Lap ${s.lap+1} starts at ${at(s.left)}.`}</p>
+    <p class="muted" style="margin-top:6px">${work?(p.msgs?'Everything is blocked, messages too.':'Everything is blocked except messages.'):'Nothing is blocked during the break.'}</p>
+    ${work&&anyNote?`<div class="note-strip"><div class="hand">${esc(anyNote[1].note)}</div><div class="signed">You, blocking ${secName(anyNote[0])}</div></div>`:''}
+    <div class="row-actions">
+      <button class="btn btn-line" data-act="pause">${s.paused?'Resume':'Pause'}</button>
+      <button class="btn btn-fill" data-act="endEarly">End early</button>
+    </div>
+    ${s.paused&&work?`<p class="muted small" style="margin-top:12px">Paused. Blocking stays on.</p>`:''}`;
+}
+function rulesScreen(){
+  return `<h1 class="appbar">Rules</h1>
+  ${locked()?`<p class="banner">Rules are locked until the focus session ends.</p>`:''}
+  ${APPS.map(app=>`<h2 class="app-h">${app.label}</h2>
+    ${app.sections.map(([sid,name,isMsg])=>{const id=`${app.id}.${sid}`;const r=S.rules[id]||{};
+      return `<div class="line"><div class="body"><div class="title">${name}</div>
+        ${r.on&&r.note?`<div class="hand">${esc(r.note)}</div>`:''}
+        ${!r.on&&r.note?`<div class="meta">Off. Your note is kept.</div>`:''}
+      </div><button class="switch" role="switch" aria-checked="${!!r.on}" aria-label="Block ${label(id)}" data-rule="${id}" ${locked()?'disabled':''}></button></div>`}).join('')}`).join('')}`;
+}
+function historyScreen(){
+  const days=[...new Set(S.history.map(h=>h.day))];
+  return `<h1 class="appbar">History</h1>
+  ${S.history.length?days.map(d=>`<h2 class="section-h" style="margin-top:${d===days[0]?0:28}px">${d}</h2>
+    ${S.history.filter(h=>h.day===d).map(h=>`<div class="line"><div class="meta tab-nums" style="width:44px;padding-top:1px">${h.t}</div><div class="body"><div>${esc(h.text)}</div>${h.note?`<div class="hand">${esc(h.note)}</div>`:''}</div></div>`).join('')}`).join('')
+  :`<p class="muted">Nothing yet. Turn-offs, "let me in" and sessions show up here.</p>`}`;
+}
+function settingsScreen(){
+  const L=locked();
+  const perm=(k,name)=>`<div class="line"><div class="body"><div class="title">${name}</div><div class="meta">${S.perms[k]?'On':'Off'}</div></div>${S.perms[k]?'':`<button class="btn btn-line" style="height:44px" data-act="onboarding">Fix</button>`}</div>`;
+  return `<h1 class="appbar">Settings</h1>
+  ${L?`<p class="banner">Focus sets are locked until the session ends.</p>`:''}
+  <h2 class="section-h" style="margin-top:0">Focus sets</h2>
+  ${S.presets.map(pr=>`<div class="line start-row"><div class="body"><div class="title">${esc(pr.name)}</div><div class="meta">${desc(pr)}. ${pr.msgs?'Messages blocked.':'Messages open.'}</div></div><button class="btn btn-line" data-edit="${pr.id}" ${L?'disabled':''} aria-label="Edit ${esc(pr.name)}">Edit</button></div>`).join('')}
+  <button class="btn btn-line full" style="margin-top:14px" data-act="addSet" ${L?'disabled':''}>Add a set</button>
+  <h2 class="section-h">Setup</h2>
+  ${perm('access','Accessibility')}${perm('notif','Notifications')}${perm('battery','Battery: unrestricted')}`;
+}
+
+/* ---------- sheets ---------- */
+function openSheet(html){$('#sheet').innerHTML=`<div class="grip"></div>${html}`;$('#scrim').classList.add('open');setTimeout(()=>{const f=$('#sheet textarea')||$('#sheet .btn');f&&f.focus()},50)}
+function closeSheet(){$('#scrim').classList.remove('open');clearTimeout(waitT)}
+let waitT;
+function startWait(btn,secs,onDone){ // pen underline draws; button unlocks when finished
+  clearTimeout(waitT);
+  const line=btn.closest('.sheet, .cover').querySelector('.penline');
+  if(line){line.classList.remove('done','drawing');void line.offsetWidth;line.classList.add('drawing')}
+  let n=secs;btn.disabled=true;const base=btn.dataset.label;btn.textContent=`${base} (${n})`;
+  const tick=()=>{n--;if(n<=0){btn.disabled=false;btn.textContent=base;onDone&&onDone();return}btn.textContent=`${base} (${n})`;waitT=setTimeout(tick,1000)};
+  waitT=setTimeout(tick,1000);
+}
+function noteSheet(id){
+  const r=S.rules[id]||{};
+  openSheet(`<h3>Why are you blocking ${esc(secName(id))}?</h3>
+   <p class="muted small">You'll see this when you open it, and before you can turn it off.</p>
+   <label class="field" for="note">Your note</label>
+   <textarea id="note" maxlength="140">${esc(r.note||'')}</textarea>
+   <div class="row-actions"><button class="btn btn-text" data-act="noteSkip" data-id="${id}">Skip note</button><button class="btn btn-fill" data-act="noteSave" data-id="${id}">Block</button></div>`);
+}
+function unblockSheet(id){
+  const r=S.rules[id];
+  openSheet(`<h3>You blocked ${esc(secName(id))} on ${r.since}.</h3>
+   ${r.note?`<div style="margin-top:18px"><div class="hand" style="font-size:24px">${esc(r.note)}</div>${penline()}</div>`:`<p class="muted" style="margin-top:12px">You didn't leave a note. Take a moment anyway.</p>${penline()}`}
+   <div class="row-actions stack"><button class="btn btn-fill" data-act="keep">Keep it blocked</button><button class="btn btn-text" data-act="turnOff" data-id="${id}" data-label="Turn off anyway">Turn off anyway</button></div>`);
+  startWait($('#sheet [data-act="turnOff"]'),10);
+}
+function endEarlySheet(){
+  openSheet(`<h3>End this focus session?</h3>
+   <p class="muted" style="margin-top:6px">${esc(P().name)}, lap ${S.session.lap}. ${mmss(S.session.left)} of ${S.session.phase==='work'?'work':'break'} left. Your normal rules come back.</p>${penline()}
+   <div class="row-actions stack"><button class="btn btn-fill" data-act="keep">Keep going</button><button class="btn btn-text" data-act="endNow" data-label="End session">End session</button></div>`);
+  startWait($('#sheet [data-act="endNow"]'),10);
+}
+let D=null; // draft set being edited
+function setSheet(){
+  const LAPS=[1,2,3,4,5,6,7,8,0];const li=LAPS.indexOf(D.laps);
+  const st=(k,v,txt,dis1,dis2)=>`<div class="line"><div class="body"><div class="title">${k==='work'?'Work':k==='brk'?'Break':'Laps'}</div></div><div class="stepper"><button aria-label="Less" data-dstep="${k}" data-d="-1" ${dis1?'disabled':''}>−</button><span class="tab-nums" style="min-width:104px">${txt}</span><button aria-label="More" data-dstep="${k}" data-d="1" ${dis2?'disabled':''}>+</button></div></div>`;
+  openSheet(`<h3>${D.isNew?'New focus set':'Edit '+esc(D.name)}</h3>
+   <label class="field" for="setName">Name</label><input id="setName" class="text" maxlength="24" value="${esc(D.name)}" placeholder="Study">
+   <div style="margin-top:8px">
+   ${st('work',D.work,`${D.work} min`,D.work<=5,D.work>=180)}
+   ${st('brk',D.brk,`${D.brk} min`,D.brk<=5,D.brk>=60)}
+   ${st('laps',D.laps,D.laps?`${D.laps} ${D.laps===1?'lap':'laps'}`:'Until I stop',li<=0,li>=LAPS.length-1)}
+   <div class="line"><div class="body"><div class="title">Block messages during work</div><div class="meta">${D.msgs?'Messenger and every app\'s messages are blocked too.':'Messages stay open; everything else is blocked.'}</div></div><button class="switch" role="switch" aria-checked="${D.msgs}" aria-label="Block messages during work" data-act="dmsgs"></button></div>
+   </div>
+   <div class="row-actions">${!D.isNew&&S.presets.length>1?`<button class="btn btn-text" data-act="deleteSet">Delete</button>`:''}<button class="btn btn-fill" data-act="saveSet">Save</button></div>`);
+}
+function onboarding(){
+  const steps=[['notif','Allow notifications','So the timer can stay in your notification bar.','Allow'],
+    ['restricted','Allow restricted settings','Settings → Apps → Focus Social → ⋮ → Allow restricted settings. Android asks this for apps installed from a computer.','Open App info'],
+    ['access','Turn on Accessibility','Settings → Accessibility → Installed apps → Focus Social. This is how it sees which screen of Instagram you are on.','Open Accessibility'],
+    ['battery','Keep it running','Apps → Focus Social → Battery → Unrestricted, then add it to Never sleeping apps.','Open Battery']];
+  openSheet(`<h3>Set up blocking</h3><p class="muted small">Four Android settings. Each opens the right page; come back here after.</p>
+   ${steps.map(([k,t,d,b])=>`<div class="line"><div class="body"><div class="title">${t}${S.perms[k]?' <span class="meta">Done</span>':''}</div><div class="meta">${d}</div>${S.perms[k]?'':`<button class="btn btn-line" style="height:44px;padding:0 18px;margin-top:10px" data-perm="${k}">${b}</button>`}</div></div>`).join('')}
+   <button class="btn btn-fill full" style="margin-top:18px" data-act="keep">${Object.values(S.perms).every(Boolean)?'Done':'Later'}</button>`);
+}
+
+/* ---------- stand-in social app + block screen ---------- */
+let openApp=null;
+const FAKE={instagram:{tabs:[['feed','Home'],['explore','Search'],['reels','Reels'],['messages','Messages'],['profile','Profile']]},
+            tiktok:{tabs:[['foryou','Home'],['friends','Friends'],['create','Create'],['inbox','Inbox'],['profile','Profile']]}};
+function openFake(app,sec){openApp={app,sec};$('#fakeapp').classList.add('open');renderFake()}
+function decide(){
+  const {app,sec}=openApp; const id=`${app}.${sec}`; const s=S.session;
+  const isMsg=APPS.find(a=>a.id===app).sections.find(x=>x[0]===sec)?.[2];
+  if(s&&s.phase==='work'){ const p=P(); if(!p.msgs&&isMsg) return null; return {kind:'work',full:p.msgs}; }
+  if(s&&s.phase==='break') return null;
+  const whole=S.rules[`${app}.app`];
+  if(whole&&whole.on&&!(S.allow[`${app}.app`]>Date.now())) return {kind:'rule',id:`${app}.app`,full:true};
+  const r=S.rules[id]; if(r&&r.on&&!(S.allow[id]>Date.now())) return {kind:'rule',id,full:false};
+  return null;
+}
+function renderFake(){
+  const {app,sec}=openApp; const tabs=FAKE[app].tabs;
+  $('#fakeLabel').textContent=`${APPS.find(a=>a.id===app).label}: ${tabs.find(t=>t[0]===sec)?.[1]||sec} (stand-in)`;
+  const d=decide();
+  $('#faketabs').innerHTML=tabs.map(([k,n])=>`<button data-fake="${k}" aria-current="${k===sec}">${n}</button>`).join('');
+  document.querySelectorAll('#fakeapp .cover').forEach(x=>x.remove());
+  if(!d) return;
+  const c=document.createElement('div');c.className='cover';
+  if(d.full){$('#fakeapp').appendChild(c);c.style.zIndex=5}else{$('#fakeContent').appendChild(c)}
+  if(d.kind==='work'){
+    c.innerHTML=`<h2>${esc(P().name)}.<br>${mmss(S.session.left)} of work left.</h2>
+      <p class="muted" style="margin-top:14px">${P().msgs?'Everything is blocked until the break.':'Only messages are open until the break.'}</p>
+      <p class="fact">Break at ${at(S.session.left)}.</p><button class="btn btn-fill" data-act="goBack">Go back</button>`;
+  }else{
+    const r=S.rules[d.id]; S.attempts[d.id]=(S.attempts[d.id]||0)+1; const n=S.attempts[d.id];
+    c.innerHTML=`<h2>${esc(secName(d.id))} is blocked.</h2>
+      ${r.note?`<div class="hand">${esc(r.note)}</div><div class="signed">You, ${r.since}</div>`:`<p class="muted" style="margin-top:20px">No note on this one.</p>`}
+      <p class="fact">${n===1?'First time today.':`${['','','2nd','3rd'][n]||n+'th'} time today.`}${d.full?'':' The tabs below still work.'}</p>
+      <button class="btn btn-fill" data-act="goBack">Go back</button>
+      <div style="margin-top:6px">${penline()}</div>
+      <button class="btn btn-text" data-act="letIn" data-id="${d.id}" data-label="Let me in for 5 min" style="margin-top:0">Let me in for 5 min</button>`;
+    startWait(c.querySelector('[data-act="letIn"]'),10);
+  }
+}
+function closeFake(){openApp=null;$('#fakeapp').classList.remove('open');document.querySelectorAll('#fakeapp .cover').forEach(x=>x.remove());clearTimeout(waitT)}
+
+/* ---------- render + events ---------- */
+function render(){
+  const map={focus:focusScreen,rules:rulesScreen,history:historyScreen,settings:settingsScreen};
+  const sc=$('#screen');const y=sc.scrollTop;sc.innerHTML=map[S.tab]();sc.scrollTop=y;
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===S.tab?'page':'false'));
+}
+setInterval(()=>{ $('#clock').textContent=nowStr();
+  const s=S.session; if(!s||s.paused) return; s.left--;
+  if(s.left<=0) nextPhase();
+  if(S.tab==='focus'&&!$('#scrim').classList.contains('open')){const t=$('.timer');t?t.textContent=mmss(s.left):render()}
+},1000);
+function nextPhase(){const s=S.session;if(!s)return;
+  const p=P();
+  if(s.phase==='work'){
+    if(p.laps&&s.lap>=p.laps){log(`Finished ${p.name}, ${lapsText(p)}`);S.session=null;render();if(openApp)renderFake();return}
+    s.phase='break';s.left=p.brk*60;
+  }else{s.phase='work';s.left=p.work*60;s.lap++}
+  render(); if(openApp) renderFake();}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button'); if(!t) return;
+  if(e.target===$('#scrim')) return closeSheet();
+  if(t.dataset.tab){S.tab=t.dataset.tab;render();$('#screen').scrollTop=0;return}
+  if(t.dataset.rule){const id=t.dataset.rule,r=S.rules[id];
+    if(r&&r.on) unblockSheet(id); else noteSheet(id); return}
+  if(t.dataset.start){const p=S.presets.find(x=>x.id===t.dataset.start);S.session={presetId:p.id,phase:'work',left:p.work*60,lap:1,paused:false};render();return}
+  if(t.dataset.edit){D={...S.presets.find(x=>x.id===t.dataset.edit)};setSheet();return}
+  if(t.dataset.dstep){D.name=$('#setName').value;const k=t.dataset.dstep,d=+t.dataset.d;
+    if(k==='laps'){const L=[1,2,3,4,5,6,7,8,0];D.laps=L[Math.min(L.length-1,Math.max(0,L.indexOf(D.laps)+d))]}
+    else D[k]=Math.min(k==='work'?180:60,Math.max(5,D[k]+d*5));
+    setSheet();return}
+  if(t.dataset.perm){S.perms[t.dataset.perm]=true;onboarding();render();return}
+  if(t.dataset.fake){openApp.sec=t.dataset.fake;renderFake();return}
+  if(t.dataset.demo){const d=t.dataset.demo;
+    if(d==='reels') openFake('instagram','reels');
+    if(d==='foryou') openFake('tiktok','foryou');
+    if(d==='skip') nextPhase();
+    if(d==='onboarding'){closeFake();S.perms={notif:false,restricted:false,access:false,battery:false};render();onboarding()}
+    if(d==='reset'){closeFake();closeSheet();S=initial();render()}
+    return}
+  const id=t.dataset.id;
+  switch(t.dataset.act){
+    case 'pause': S.session.paused=!S.session.paused;render();break;
+    case 'endEarly': endEarlySheet();break;
+    case 'endNow': log(`Ended ${P().name} early, lap ${S.session.lap}`);S.session=null;closeSheet();render();break;
+    case 'keep': closeSheet();break;
+    case 'noteSave': case 'noteSkip':{const note=t.dataset.act==='noteSave'?$('#note').value.trim():'';
+      S.rules[id]={on:true,note:note||(S.rules[id]||{}).note||'',since:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+      if(t.dataset.act==='noteSkip') S.rules[id].note=(S.rules[id].note||'');
+      closeSheet();render();break;}
+    case 'turnOff': log(`Turned off ${label(id)}`,S.rules[id].note);S.rules[id].on=false;closeSheet();render();break;
+    case 'addSet': D={id:'set'+Date.now(),name:'',work:25,brk:5,laps:4,msgs:true,isNew:true};setSheet();break;
+    case 'dmsgs': D.name=$('#setName').value;D.msgs=!D.msgs;setSheet();break;
+    case 'saveSet':{D.name=$('#setName').value.trim()||'Focus';const {isNew,...set}=D;
+      const i=S.presets.findIndex(x=>x.id===set.id); if(i<0)S.presets.push(set); else S.presets[i]=set; D=null;closeSheet();render();break;}
+    case 'deleteSet': S.presets=S.presets.filter(x=>x.id!==D.id);D=null;closeSheet();render();break;
+    case 'onboarding': onboarding();break;
+    case 'goBack': closeFake();break;
+    case 'letIn': S.allow[id]=Date.now()+5*60*1000;log(`Let in to ${label(id)} for 5 min`);renderFake();render();break;
+  }
+});
+$('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#scrim').classList.contains('open'))closeSheet();else if(openApp)closeFake()}});
+render();
+</script>
+</body>
+</html>
