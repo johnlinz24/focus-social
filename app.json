@@ -14,7 +14,7 @@
     "android": {
       "package": "com.focussocial.app",
       "adaptiveIcon": {
-        "backgroundColor": "#f8fafc",
+        "backgroundColor": "#1F1E1B",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -31,19 +31,25 @@
         "expo-splash-screen",
         {
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 160,
+          "imageWidth": 180,
           "resizeMode": "contain",
-          "backgroundColor": "#f8fafc",
+          "backgroundColor": "#1F1E1B",
           "dark": {
             "image": "./assets/images/splash-icon.png",
-            "backgroundColor": "#0f172a"
+            "backgroundColor": "#1F1E1B"
           }
         }
       ],
       "expo-sqlite",
       "expo-web-browser",
       "expo-secure-store",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "./plugins/withCmakeJobPool",
+        {
+          "jobs": 3
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
