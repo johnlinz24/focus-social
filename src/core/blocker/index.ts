@@ -1,2 +1,2 @@
 export * from './nativeBlocker';
-export { useBlockerStatus } from './useBlockerStatus';
+export { useBlockerStatus, type LiveBlockerStatus } from './useBlockerStatus';

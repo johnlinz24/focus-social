@@ -78,3 +78,18 @@ const byId = new Map(APPS.flatMap((a) => a.sections).map((s) => [s.id, s]));
 export function getSection(id: SectionId): SectionDef | undefined {
   return byId.get(id);
 }
+
+/** "Instagram Reels", or "Instagram" for the whole app. */
+export function sectionTitle(id: SectionId): string {
+  const s = getSection(id);
+  const app = APPS.find((a) => a.id === s?.appId);
+  if (!s || !app) return id;
+  return s.wholeApp ? app.label : `${app.label} ${s.label}`;
+}
+
+/** "Reels", or "Instagram" for the whole app. */
+export function sectionName(id: SectionId): string {
+  const s = getSection(id);
+  if (!s) return id;
+  return s.wholeApp ? (APPS.find((a) => a.id === s.appId)?.label ?? id) : s.label;
+}

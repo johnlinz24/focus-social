@@ -1,27 +1,21 @@
 import { Platform } from 'react-native';
 import palette from '@/shared/theme/palette';
 
+/** The app has one world, night paper; light and dark resolve to the same colours. */
+const paperColors = {
+  text: palette.ink,
+  background: palette.paper,
+  surface: palette['paper-2'],
+  border: palette.hair,
+  tint: palette.ink,
+  icon: palette.graphite,
+  tabIconDefault: palette.graphite,
+  tabIconSelected: palette.ink,
+};
+
 export const Colors = {
-  light: {
-    text: palette.ink,
-    background: palette.bg,
-    surface: palette.surface,
-    border: palette.border,
-    tint: palette.primary,
-    icon: palette.subtle,
-    tabIconDefault: palette.subtle,
-    tabIconSelected: palette.primary,
-  },
-  dark: {
-    text: palette.dark.ink,
-    background: palette.dark.bg,
-    surface: palette.dark.surface,
-    border: palette.dark.border,
-    tint: palette.dark.primary,
-    icon: palette.dark.muted,
-    tabIconDefault: palette.dark.muted,
-    tabIconSelected: palette.dark.primary,
-  },
+  light: paperColors,
+  dark: paperColors,
 };
 
 export const Fonts = Platform.select({

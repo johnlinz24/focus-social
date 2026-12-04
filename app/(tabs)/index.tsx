@@ -1,3 +1,3 @@
-import { HomeScreen } from '@/features/home';
+import { FocusScreen } from '@/features/focus';
 
-export default HomeScreen;
+export default FocusScreen;
