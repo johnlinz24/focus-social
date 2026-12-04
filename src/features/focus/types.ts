@@ -8,19 +8,7 @@ export interface FocusSet {
   blockMessages: boolean;
 }
 
-/** A running session as the native blocker reports it. Times are in the native clock (elapsedRealtime). */
-export interface SessionSnapshot {
-  setId: string;
-  setName: string;
-  workMs: number;
-  breakMs: number;
-  laps: number;
-  /** Running time, excluding pauses, at `capturedAtMs`. */
-  activeElapsedMs: number;
-  capturedAtMs: number;
-  paused: boolean;
-  blockMessages: boolean;
-}
+export type { SessionSnapshot } from '@/core/blocker';
 
 export type Phase = 'work' | 'break';
 

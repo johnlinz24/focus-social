@@ -20,6 +20,7 @@ import { migrateDatabase } from '@/core/db/migrations';
 import { useColorScheme } from '@/shared/theme/useColorScheme';
 import { queryClient } from '@/core/query/queryClient';
 import { useAuthStore } from '@/features/auth';
+import { BlockerBootstrap } from '@/features/rules';
 import { useSettingsStore } from '@/core/preferences/settingsStore';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {
@@ -110,6 +111,7 @@ export default function RootLayout() {
           <SQLiteErrorBoundary>
             <Suspense fallback={<AppLoading />}>
               <SQLiteProvider databaseName="app.db" onInit={migrateDatabase} useSuspense>
+                <BlockerBootstrap />
                 <AuthBootstrap />
               </SQLiteProvider>
             </Suspense>

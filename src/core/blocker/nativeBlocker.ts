@@ -1,0 +1,78 @@
+import { FocusBlocker, type NativeEventRecord, type NativeSession, type NativeStatus } from 'focus-blocker';
+
+/**
+ * The only place JS talks to the native blocker (modules/focus-blocker). Where the module isn't built in (web,
+ * Expo Go) every call is a no-op and the status says nothing is enabled.
+ */
+
+/** A running focus session. Times are elapsedRealtime, the same base as `BlockerStatus.nowMs`. */
+export type SessionSnapshot = NativeSession;
+export type BlockerStatus = NativeStatus;
+export type NativeEvent = NativeEventRecord;
+
+/** What a session is started from (a focus set). */
+export interface SessionStart {
+  id: string;
+  name: string;
+  workMinutes: number;
+  breakMinutes: number;
+  laps: number;
+  blockMessages: boolean;
+}
+
+export const isBlockerAvailable = FocusBlocker != null;
+
+const UNAVAILABLE: BlockerStatus = {
+  accessibilityEnabled: false,
+  notificationsGranted: false,
+  batteryUnrestricted: false,
+  session: null,
+  nowMs: 0,
+};
+
+/** Sends the compiled policy (src/features/rules compilePolicy). */
+export async function setPolicy(policy: object): Promise<void> {
+  FocusBlocker?.setPolicy(JSON.stringify(policy));
+}
+
+/** Native freezes a copy of the set; editing it later doesn't touch the running session. */
+export async function startSession(set: SessionStart): Promise<void> {
+  FocusBlocker?.startSession(set.id, set.name, set.workMinutes, set.breakMinutes, set.laps, set.blockMessages);
+}
+
+export async function pauseSession(): Promise<void> {
+  FocusBlocker?.pauseSession();
+}
+
+export async function resumeSession(): Promise<void> {
+  FocusBlocker?.resumeSession();
+}
+
+export async function endSessionEarly(): Promise<void> {
+  FocusBlocker?.endSessionEarly();
+}
+
+export async function getStatus(): Promise<BlockerStatus> {
+  return FocusBlocker?.getStatus() ?? UNAVAILABLE;
+}
+
+/** Returns the events native logged since the last drain, and clears them there. */
+export async function drainEvents(): Promise<NativeEvent[]> {
+  return FocusBlocker?.drainEvents() ?? [];
+}
+
+export function openAccessibilitySettings(): void {
+  FocusBlocker?.openAccessibilitySettings();
+}
+
+export function openAppInfo(): void {
+  FocusBlocker?.openAppInfo();
+}
+
+export function openBatterySettings(): void {
+  FocusBlocker?.openBatterySettings();
+}
+
+export function addStatusListener(cb: (s: BlockerStatus) => void): { remove(): void } {
+  return FocusBlocker?.addListener('onStatusChange', cb) ?? { remove() {} };
+}

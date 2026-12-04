@@ -7,3 +7,5 @@ export { rulesRepo } from './rulesRepo';
 export type { BlockRule } from './rulesRepo';
 export { compilePolicy } from './policy';
 export type { BlockerPolicy } from './policy';
+export { RULES_QUERY_KEY, useRules } from './useRules';
+export { BlockerBootstrap } from './BlockerBootstrap';
