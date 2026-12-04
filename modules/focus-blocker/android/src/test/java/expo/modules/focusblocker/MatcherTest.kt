@@ -24,8 +24,33 @@ class MatcherTest {
   }
 
   @Test fun matchesOnContentDescriptionIgnoringCase() {
-    val matched = Matcher.match(policy, "com.instagram.android", listOf(node(desc = "messenger")))
-    assertEquals(setOf("instagram.messages"), matched)
+    val matched = Matcher.match(policy, "com.linkedin.android", listOf(node(desc = "messaging")))
+    assertEquals(setOf("linkedin.messaging"), matched)
+  }
+
+  /** Instagram's tab bar as captured on the Xiaomi 14T (Instagram, Dec 2026): every tab button is always on screen. */
+  private fun instagramTabBar(selected: String): List<NodeInfo> {
+    val ig = "com.instagram.android:id/"
+    return listOf(
+      node(viewId = "${ig}tab_bar"),
+      node(viewId = "${ig}feed_tab", desc = "Home", selected = selected == "Home"),
+      node(viewId = "${ig}clips_tab", desc = "Reels", selected = selected == "Reels"),
+      node(viewId = "${ig}direct_tab", desc = "Message", selected = selected == "Message"),
+      node(viewId = "${ig}search_tab", desc = "Search and explore", selected = selected == "Search and explore"),
+      node(viewId = "${ig}profile_tab", desc = "Profile", selected = selected == "Profile"),
+    )
+  }
+
+  @Test fun instagramMessagesTabIsNotTheHomeFeed() {
+    assertEquals(setOf("instagram.messages"), Matcher.match(policy, "com.instagram.android", instagramTabBar("Message")))
+  }
+
+  @Test fun instagramEachTabMatchesOnlyItsOwnSection() {
+    val pkg = "com.instagram.android"
+    assertEquals(setOf("instagram.feed"), Matcher.match(policy, pkg, instagramTabBar("Home")))
+    assertEquals(setOf("instagram.reels"), Matcher.match(policy, pkg, instagramTabBar("Reels")))
+    assertEquals(setOf("instagram.explore"), Matcher.match(policy, pkg, instagramTabBar("Search and explore")))
+    assertTrue(Matcher.match(policy, pkg, instagramTabBar("Profile")).isEmpty())
   }
 
   @Test fun matchesSelectedTabLabelsOnly() {

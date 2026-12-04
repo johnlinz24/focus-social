@@ -87,9 +87,6 @@
       "isMessages": false,
       "wholeApp": false,
       "matcher": {
-        "viewIds": [
-          "com.instagram.android:id/feed_tab"
-        ],
         "selectedTabLabels": [
           "Home"
         ]
@@ -129,9 +126,8 @@
         "viewIds": [
           "com.instagram.android:id/direct_inbox_container"
         ],
-        "contentDescriptions": [
-          "Messenger",
-          "Direct"
+        "selectedTabLabels": [
+          "Message"
         ]
       }
     },
