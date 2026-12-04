@@ -1,0 +1,5 @@
+// Public API of the rules feature. Import from '@/features/rules' only.
+export { APPS, getSection } from './catalog';
+export type { AppDef, AppId, SectionDef, SectionId } from './catalog';
+export { DETECTION } from './detection';
+export type { AppDetection, SectionMatcher } from './detection';
