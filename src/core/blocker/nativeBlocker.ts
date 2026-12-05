@@ -1,4 +1,13 @@
-import { FocusBlocker, type NativeEventRecord, type NativeSession, type NativeStatus } from 'focus-blocker';
+import {
+  FocusBlocker,
+  type AlertSound,
+  type AlertVibration,
+  type NativeEventRecord,
+  type NativeSession,
+  type NativeStatus,
+} from 'focus-blocker';
+
+export type { AlertSound, AlertVibration };
 
 /**
  * The only place JS talks to the native blocker (modules/focus-blocker). Where the module isn't built in (web,
@@ -29,6 +38,8 @@ const UNAVAILABLE: BlockerStatus = {
   batteryUnrestricted: false,
   session: null,
   nowMs: 0,
+  alertSound: 'notification',
+  alertVibration: 'long',
 };
 
 /** on: blocking works; off: the Accessibility switch is off; stopped: switched on but not running. */
@@ -69,6 +80,16 @@ export async function getStatus(): Promise<BlockerStatus> {
 /** Returns the events native logged since the last drain, and clears them there. */
 export async function drainEvents(): Promise<NativeEvent[]> {
   return FocusBlocker?.drainEvents() ?? [];
+}
+
+/** Saves the "Timer alert" setting; native reads it at the next phase change. */
+export async function setAlertStyle(sound: AlertSound, vibration: AlertVibration): Promise<void> {
+  FocusBlocker?.setAlertStyle(sound, vibration);
+}
+
+/** Plays the saved timer alert once. */
+export function testAlert(): void {
+  FocusBlocker?.testAlert();
 }
 
 export function openAccessibilitySettings(): void {

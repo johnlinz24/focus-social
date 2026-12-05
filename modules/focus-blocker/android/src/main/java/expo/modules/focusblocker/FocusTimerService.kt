@@ -15,8 +15,6 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.SystemClock
-import android.os.VibrationEffect
-import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -60,8 +58,7 @@ class FocusTimerService : Service() {
   private fun onTick() {
     handler.removeCallbacks(tick)
     SessionController.completeIfDone(this)?.let { name ->
-      notifyAlert(ID_PHASE, "Finished $name", "Everything is back to your normal rules.")
-      vibrate()
+      notifyPhase("Finished $name", "Everything is back to your normal rules.")
       return // completeIfDone -> sync() stops the service
     }
     val now = SystemClock.elapsedRealtime()
@@ -70,10 +67,9 @@ class FocusTimerService : Service() {
     val info = clock.phaseAt(now)
     val phase = info.phase to info.lap
     if (lastPhase != null && lastPhase != phase) {
-      vibrate()
       val body = if (info.phase == Phase.BREAK) "Nothing is blocked until ${SessionText.clockTime(System.currentTimeMillis() + info.remainingMs)}."
       else "Blocking is back on."
-      notifyAlert(ID_PHASE, SessionText.title(clock.setName, info, clock.laps), body)
+      notifyPhase(SessionText.title(clock.setName, info, clock.laps), body)
       BlockerAccessibilityService.instance?.refresh()
     }
     if (lastPhase != phase) NotificationManagerCompat.from(this).notifyIfAllowed(ID_ONGOING, buildOngoing(clock))
@@ -113,8 +109,14 @@ class FocusTimerService : Service() {
     return builder.build()
   }
 
-  private fun notifyAlert(id: Int, title: String, text: String) {
-    val n = NotificationCompat.Builder(this, CHANNEL_ALERTS)
+  /** A phase change: a silent notification, then the user's chosen sound and vibration. */
+  private fun notifyPhase(title: String, text: String) {
+    notifyAlert(ID_PHASE, title, text, CHANNEL_PHASE)
+    AlertPlayer.play(this, store.alertStyle)
+  }
+
+  private fun notifyAlert(id: Int, title: String, text: String, channel: String = CHANNEL_ALERTS) {
+    val n = NotificationCompat.Builder(this, channel)
       .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
       .setContentTitle(title)
       .setContentText(text)
@@ -123,11 +125,6 @@ class FocusTimerService : Service() {
       .setContentIntent(openAppIntent(this))
       .build()
     NotificationManagerCompat.from(this).notifyIfAllowed(id, n)
-  }
-
-  private fun vibrate() {
-    val vm = getSystemService(VibratorManager::class.java) ?: return
-    vm.defaultVibrator.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 250, 150, 250), -1))
   }
 
   private fun startForegroundCompat(n: Notification) {
@@ -149,6 +146,7 @@ class FocusTimerService : Service() {
   companion object {
     private const val CHANNEL_SESSION = "focus_session"
     private const val CHANNEL_ALERTS = "focus_alerts"
+    private const val CHANNEL_PHASE = "focus_phase"
     private const val ID_ONGOING = 4100
     private const val ID_PHASE = 4101
     private const val ID_BLOCKER_OFF = 4102
@@ -168,7 +166,14 @@ class FocusTimerService : Service() {
     fun createChannels(context: Context) {
       val nm = context.getSystemService(NotificationManager::class.java)
       nm.createNotificationChannel(NotificationChannel(CHANNEL_SESSION, "Focus session", NotificationManager.IMPORTANCE_LOW))
-      nm.createNotificationChannel(NotificationChannel(CHANNEL_ALERTS, "Phase changes and warnings", NotificationManager.IMPORTANCE_HIGH))
+      nm.createNotificationChannel(NotificationChannel(CHANNEL_ALERTS, "Blocker warnings", NotificationManager.IMPORTANCE_HIGH))
+      // Silent: the sound and vibration come from the "Timer alert" setting (AlertPlayer), which a channel can't follow.
+      nm.createNotificationChannel(
+        NotificationChannel(CHANNEL_PHASE, "Timer finished", NotificationManager.IMPORTANCE_HIGH).apply {
+          setSound(null, null)
+          enableVibration(false)
+        },
+      )
     }
 
     fun openAppIntent(context: Context): PendingIntent? {

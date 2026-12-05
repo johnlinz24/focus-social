@@ -12,6 +12,10 @@ export interface NativeSession {
   blockMessages: boolean;
 }
 
+/** The "Timer alert" setting: what plays when a phase or session ends. */
+export type AlertSound = 'notification' | 'alarm' | 'none';
+export type AlertVibration = 'short' | 'long' | 'off';
+
 export interface NativeStatus {
   accessibilityEnabled: boolean;
   /** The accessibility service is connected and running (false after Android marks it crashed). */
@@ -20,6 +24,8 @@ export interface NativeStatus {
   batteryUnrestricted: boolean;
   session: NativeSession | null;
   nowMs: number;
+  alertSound: AlertSound;
+  alertVibration: AlertVibration;
 }
 
 export interface NativeEventRecord {
@@ -42,6 +48,8 @@ declare class FocusBlockerNative extends NativeModule<Events> {
   resumeSession(): void;
   endSessionEarly(): void;
   drainEvents(): NativeEventRecord[];
+  setAlertStyle(sound: AlertSound, vibration: AlertVibration): void;
+  testAlert(): void;
   openAccessibilitySettings(): void;
   openAppInfo(): void;
   openBatterySettings(): void;

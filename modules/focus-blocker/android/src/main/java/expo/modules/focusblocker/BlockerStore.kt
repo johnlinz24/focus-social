@@ -20,6 +20,13 @@ class BlockerStore(context: Context) {
       prefs.edit().putString(KEY_POLICY, value).apply()
     }
 
+  /** The "Timer alert" setting: what plays when a phase ends. */
+  var alertStyle: AlertStyle
+    get() = AlertStyle.of(prefs.getString(KEY_ALERT_SOUND, null), prefs.getString(KEY_ALERT_VIBRATION, null))
+    set(value) {
+      prefs.edit().putString(KEY_ALERT_SOUND, value.sound.id).putString(KEY_ALERT_VIBRATION, value.vibration.id).apply()
+    }
+
   /** Parsed policy, or an empty one when none was sent yet or it doesn't parse. */
   val policy: Policy
     get() {
@@ -102,6 +109,8 @@ class BlockerStore(context: Context) {
 
   companion object {
     private const val KEY_POLICY = "policy"
+    private const val KEY_ALERT_SOUND = "alert_sound"
+    private const val KEY_ALERT_VIBRATION = "alert_vibration"
     private const val KEY_SESSION = "session"
     private const val KEY_SESSION_BOOT = "session_boot"
     private const val KEY_ALLOW = "allowances"

@@ -2,10 +2,12 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { blockerHealth, openAccessibilitySettings, useBlockerStatus } from '@/core/blocker';
+import { blockerHealth, isBlockerAvailable, openAccessibilitySettings, useBlockerStatus } from '@/core/blocker';
 import { describeSet, FocusSetSheet, useFocusSets, type FocusSet } from '@/features/focus';
 import { PaperButton } from '@/shared/ui/PaperButton';
 import { Banner, Screen, SectionHeading } from '@/shared/ui/Screen';
+
+import { TimerAlertSettings } from './TimerAlertSettings';
 
 type Editing = { set?: FocusSet } | null;
 
@@ -55,6 +57,13 @@ export function SettingsScreen() {
         </View>
       ))}
       <PaperButton label="Add a set" variant="line" className="mt-3.5" disabled={locked} onPress={() => setEditing({})} />
+
+      {isBlockerAvailable && status ? (
+        <>
+          <SectionHeading>Timer alert</SectionHeading>
+          <TimerAlertSettings sound={status.alertSound} vibration={status.alertVibration} />
+        </>
+      ) : null}
 
       <SectionHeading>Setup</SectionHeading>
       {setup.map(({ name, state, fix }, i) => (

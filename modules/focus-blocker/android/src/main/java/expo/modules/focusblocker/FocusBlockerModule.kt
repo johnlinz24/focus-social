@@ -44,6 +44,13 @@ class FocusBlockerModule : Module() {
     Function("resumeSession") { SessionController.resume(context) }
     Function("endSessionEarly") { SessionController.endEarly(context) }
 
+    Function("setAlertStyle") { sound: String, vibration: String ->
+      BlockerStore(context).alertStyle = AlertStyle.of(sound, vibration)
+    }
+
+    /** Plays the saved "Timer alert" once, so the user can hear what they picked. */
+    Function("testAlert") { AlertPlayer.play(context, BlockerStore(context).alertStyle) }
+
     Function("drainEvents") {
       BlockerStore(context).drainEvents().map { e ->
         mapOf(
@@ -90,6 +97,8 @@ class FocusBlockerModule : Module() {
       "notificationsGranted" to NotificationManagerCompat.from(ctx).areNotificationsEnabled(),
       "batteryUnrestricted" to ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName),
       "nowMs" to now.toDouble(),
+      "alertSound" to store.alertStyle.sound.id,
+      "alertVibration" to store.alertStyle.vibration.id,
       "session" to clock?.let {
         val p = it.checkpoint(now)
         mapOf(

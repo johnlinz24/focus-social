@@ -7,6 +7,8 @@ const base: BlockerStatus = {
   batteryUnrestricted: true,
   session: null,
   nowMs: 0,
+  alertSound: 'notification',
+  alertVibration: 'long',
 };
 
 describe('blockerHealth', () => {
