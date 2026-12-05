@@ -6,6 +6,7 @@ export const FocusBlocker = {
   setPolicy: jest.fn(),
   getStatus: jest.fn(() => ({
     accessibilityEnabled: true,
+    blockerRunning: true,
     notificationsGranted: true,
     batteryUnrestricted: true,
     session: null,

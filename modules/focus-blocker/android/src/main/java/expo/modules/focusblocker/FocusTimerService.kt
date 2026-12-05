@@ -81,6 +81,8 @@ class FocusTimerService : Service() {
 
     if (!isAccessibilityEnabled(this)) {
       notifyAlert(ID_BLOCKER_OFF, "Blocker is off", "Focus Social can't block anything until you turn its accessibility service back on.")
+    } else if (BlockerAccessibilityService.instance == null) {
+      notifyAlert(ID_BLOCKER_OFF, "Blocker has stopped", "Turn Focus Social off and on again in Accessibility settings to restart it.")
     } else {
       NotificationManagerCompat.from(this).cancel(ID_BLOCKER_OFF)
     }

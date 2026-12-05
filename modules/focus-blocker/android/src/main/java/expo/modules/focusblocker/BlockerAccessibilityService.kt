@@ -29,10 +29,12 @@ class BlockerAccessibilityService : AccessibilityService() {
     store = BlockerStore(this)
     overlay = BlockOverlay(this, onGoBack = ::goBack, onLetMeIn = ::letMeIn, onGoToMessages = ::goToMessages)
     instance = this
+    SessionController.onChange?.invoke() // the app's "Blocker" status changes
   }
 
   override fun onDestroy() {
     instance = null
+    SessionController.onChange?.invoke()
     if (::overlay.isInitialized) overlay.hide()
     handler.removeCallbacksAndMessages(null)
     super.onDestroy()

@@ -81,6 +81,7 @@ class FocusBlockerModule : Module() {
     val clock = store.sessionClock(now)
     return mapOf(
       "accessibilityEnabled" to isAccessibilityEnabled(ctx),
+      "blockerRunning" to (BlockerAccessibilityService.instance != null),
       "notificationsGranted" to NotificationManagerCompat.from(ctx).areNotificationsEnabled(),
       "batteryUnrestricted" to ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName),
       "nowMs" to now.toDouble(),

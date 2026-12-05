@@ -24,11 +24,21 @@ export const isBlockerAvailable = FocusBlocker != null;
 
 const UNAVAILABLE: BlockerStatus = {
   accessibilityEnabled: false,
+  blockerRunning: false,
   notificationsGranted: false,
   batteryUnrestricted: false,
   session: null,
   nowMs: 0,
 };
+
+/** on: blocking works; off: the Accessibility switch is off; stopped: switched on but not running. */
+export type BlockerHealth = 'running' | 'off' | 'stopped';
+
+export function blockerHealth(status: BlockerStatus | null): BlockerHealth | null {
+  if (!status) return null;
+  if (!status.accessibilityEnabled) return 'off';
+  return status.blockerRunning ? 'running' : 'stopped';
+}
 
 /** Sends the compiled policy (src/features/rules compilePolicy). */
 export async function setPolicy(policy: object): Promise<void> {

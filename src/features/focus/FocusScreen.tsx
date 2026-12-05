@@ -3,7 +3,9 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import {
+  blockerHealth,
   endSessionEarly,
+  openAccessibilitySettings,
   pauseSession,
   resumeSession,
   startSession,
@@ -38,7 +40,6 @@ export function FocusScreen() {
 }
 
 function Idle({ status }: { status: LiveBlockerStatus | null }) {
-  const router = useRouter();
   const { sets } = useFocusSets();
   const { rules } = useRules();
   const blocked = Object.values(rules).filter((r) => r?.blocked);
@@ -50,16 +51,7 @@ function Idle({ status }: { status: LiveBlockerStatus | null }) {
 
   return (
     <Screen title="Focus">
-      {status && !status.accessibilityEnabled ? (
-        <View className="mb-[18px] rounded-xl bg-app-paper-2 px-3.5 py-3">
-          <Text className="text-sm text-app-ink">
-            Blocking is off. Accessibility for Focus Social is turned off in Android settings.
-          </Text>
-          <Pressable accessibilityRole="link" onPress={() => router.push('/onboarding')} hitSlop={8} className="mt-1 self-start">
-            <Text className="font-sans-bold text-sm text-app-pencil">Turn it on</Text>
-          </Pressable>
-        </View>
-      ) : null}
+      <BlockerBanner status={status} />
       <Text className="font-sans-semibold text-xl leading-7 text-app-ink">
         No session running. {blocked.length ? `${blocked.length} ${blocked.length === 1 ? 'rule is' : 'rules are'} on.` : 'No rules are on.'}
       </Text>
@@ -87,6 +79,31 @@ function Idle({ status }: { status: LiveBlockerStatus | null }) {
         <Text className="py-3.5 text-app-graphite">Nothing. Block a section in Rules.</Text>
       )}
     </Screen>
+  );
+}
+
+/** Says when blocking doesn't work: the Accessibility switch is off, or it's on but Android stopped the blocker. */
+function BlockerBanner({ status }: { status: LiveBlockerStatus | null }) {
+  const router = useRouter();
+  const health = blockerHealth(status);
+  if (health !== 'off' && health !== 'stopped') return null;
+  const off = health === 'off';
+  return (
+    <View className="mb-[18px] rounded-xl bg-app-paper-2 px-3.5 py-3">
+      <Text className="text-sm text-app-ink">
+        {off
+          ? 'Blocking is off. Accessibility for Focus Social is turned off in Android settings.'
+          : 'Blocking has stopped. Android still shows Focus Social as on, but the blocker isn’t running. Turn Focus Social off, then on again, in Accessibility settings.'}
+      </Text>
+      <Pressable
+        accessibilityRole="link"
+        onPress={() => (off ? router.push('/onboarding') : openAccessibilitySettings())}
+        hitSlop={8}
+        className="mt-1 self-start"
+      >
+        <Text className="font-sans-bold text-sm text-app-pencil">{off ? 'Turn it on' : 'Open Accessibility settings'}</Text>
+      </Pressable>
+    </View>
   );
 }
 
@@ -120,6 +137,7 @@ function Running({ status, refresh }: { status: LiveBlockerStatus; refresh(): Pr
 
   return (
     <Screen title="Focus">
+      <BlockerBanner status={status} />
       <Text className={`font-sans-bold text-lg ${work ? 'text-app-pencil' : 'text-app-ink'}`}>
         {s.setName}: {work ? 'work' : 'break'}, {lapText}
         {s.paused ? ' (paused)' : ''}

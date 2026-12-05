@@ -14,6 +14,8 @@ export interface NativeSession {
 
 export interface NativeStatus {
   accessibilityEnabled: boolean;
+  /** The accessibility service is connected and running (false after Android marks it crashed). */
+  blockerRunning: boolean;
   notificationsGranted: boolean;
   batteryUnrestricted: boolean;
   session: NativeSession | null;
