@@ -26,7 +26,7 @@ export function SettingsScreen() {
     },
     ...([
       ['Notifications', status?.notificationsGranted],
-      ['Battery: unrestricted', status?.batteryUnrestricted],
+      ['Run in background', status?.batteryUnrestricted],
     ] as const).map(([name, on]) => ({
       name,
       state: on == null ? 'Checking…' : on ? 'On' : 'Off',
