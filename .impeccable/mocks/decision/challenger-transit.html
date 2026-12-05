@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px;height:844px;overflow:hidden}
+body{background:#14213D;color:#F4F1EA;font-family:Overpass,sans-serif;display:flex;flex-direction:column}
+.status{height:36px;padding:10px 24px;font-size:13px;display:flex;justify-content:space-between;opacity:.7}
+main{flex:1;padding:24px 24px 0;position:relative}
+h1{font-size:20px;font-weight:800}
+.sub{font-size:15px;opacity:.75;margin-top:2px}
+.route{position:relative;margin:28px 0 0 18px;border-left:8px solid #E4572E;height:440px}
+.st{position:absolute;left:-19px;display:flex;align-items:center;gap:18px}
+.dot{width:30px;height:30px;border-radius:50%;background:#14213D;border:5px solid #F4F1EA;flex:none}
+.done .dot{background:#F4F1EA}
+.now .dot{width:42px;height:42px;margin-left:-6px;border-color:#F2B134;box-shadow:0 0 0 6px rgba(242,177,52,.25)}
+.lab{font-size:16px}
+.now .lab{font-size:15px}
+.now .big{font-size:64px;font-weight:800;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.brk .dot{border-color:#3A86FF}
+.actions{display:flex;gap:12px;margin-top:20px}
+.btn{flex:1;height:52px;border-radius:26px;font:700 16px Overpass;display:flex;align-items:center;justify-content:center;border:2px solid #F4F1EA}
+.btn.p{background:#F2B134;color:#14213D;border-color:#F2B134}
+nav{height:72px;background:#0E1830;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;text-align:center;font-size:15px;opacity:.95}
+nav .on{font-weight:800;color:#F2B134}
+</style></head><body>
+<div class="status"><span>22:14</span><span>84%</span></div>
+<main>
+  <h1>Tonight's line</h1><div class="sub">Everything blocked, messages too</div>
+  <div class="route">
+    <div class="st done" style="top:0"><div class="dot"></div><div class="lab">Work 1 · 21:10</div></div>
+    <div class="st done brk" style="top:70px"><div class="dot"></div><div class="lab">Break · 22:10</div></div>
+    <div class="st now" style="top:150px"><div class="dot"></div><div><div class="lab">Work 2, now</div><div class="big">42:17</div></div></div>
+    <div class="st brk" style="top:300px"><div class="dot"></div><div class="lab">Break · 22:56</div></div>
+    <div class="st" style="top:390px"><div class="dot"></div><div class="lab">Work 3 · 23:01</div></div>
+  </div>
+  <div class="actions"><div class="btn">Pause</div><div class="btn p">End early</div></div>
+</main>
+<nav><div class="on">Focus</div><div>Rules</div><div>History</div><div>Settings</div></nav>
+</body></html>

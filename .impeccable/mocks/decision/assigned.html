@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px;height:844px;overflow:hidden}
+body{background:#9A2E22;color:#F3ECE0;font-family:Archivo,system-ui,sans-serif;display:flex;flex-direction:column}
+.status{height:36px;padding:10px 24px;font-size:13px;display:flex;justify-content:space-between;opacity:.8}
+main{flex:1;padding:28px 24px 0;display:grid;grid-template-columns:repeat(4,1fr);column-gap:12px;align-content:start}
+.phase{grid-column:1/5;font-size:22px;font-weight:600;letter-spacing:-.01em}
+.phase span{font-weight:300}
+.time{grid-column:1/5;font-size:128px;line-height:.86;font-weight:800;font-stretch:72%;letter-spacing:-.04em;margin-top:18px;font-variant-numeric:tabular-nums}
+.ends{grid-column:1/5;font-size:16px;font-weight:400;margin-top:14px;opacity:.85}
+.rule{grid-column:1/5;height:2px;background:#F3ECE0;margin:36px 0 18px;opacity:.9}
+.k{grid-column:1/2;font-size:14px;font-weight:600;padding:6px 0}
+.v{grid-column:2/5;font-size:16px;line-height:1.35;padding:6px 0;font-weight:400}
+.v b{font-weight:700}
+.actions{grid-column:1/5;display:flex;gap:12px;margin-top:34px}
+.btn{flex:1;height:52px;border-radius:26px;font:600 16px Archivo,sans-serif;display:flex;align-items:center;justify-content:center}
+.pri{background:#F3ECE0;color:#9A2E22}
+.sec{border:2px solid #F3ECE0;color:#F3ECE0}
+nav{height:72px;background:#1E1D1A;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;text-align:center;font-size:15px;font-weight:500;color:#BDB5A6}
+nav .on{color:#F3ECE0;font-weight:700}
+nav .on::after{content:"";display:block;width:24px;height:3px;background:#E9A23B;margin:6px auto 0;border-radius:2px}
+</style></head><body>
+<div class="status"><span>22:14</span><span>84%</span></div>
+<main>
+  <div class="phase">Work <span>cycle 2 of ∞</span></div>
+  <div class="time">42:17</div>
+  <div class="ends">Break at 22:56 for 5 minutes</div>
+  <div class="rule"></div>
+  <div class="k">Blocked</div><div class="v"><b>All five apps</b>, Messenger included</div>
+  <div class="k">Messages</div><div class="v">Blocked during work</div>
+  <div class="k">Today</div><div class="v">3 sessions, gave in once</div>
+  <div class="actions"><div class="btn sec">Pause</div><div class="btn pri">End early</div></div>
+</main>
+<nav><div class="on">Focus</div><div>Rules</div><div>History</div><div>Settings</div></nav>
+</body></html>
