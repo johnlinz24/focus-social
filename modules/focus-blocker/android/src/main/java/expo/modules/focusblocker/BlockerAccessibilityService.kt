@@ -21,11 +21,12 @@ class BlockerAccessibilityService : AccessibilityService() {
   private lateinit var overlay: BlockOverlay
   private var currentPackage: String? = null
   private var currentCover: BlockDecision.Cover? = null
+  private var messagesLabels: List<String> = emptyList()
   private val evaluate = Runnable { evaluateNow() }
 
   override fun onServiceConnected() {
     store = BlockerStore(this)
-    overlay = BlockOverlay(this, onGoBack = ::goBack, onLetMeIn = ::letMeIn)
+    overlay = BlockOverlay(this, onGoBack = ::goBack, onLetMeIn = ::letMeIn, onGoToMessages = ::goToMessages)
     instance = this
   }
 
@@ -94,6 +95,7 @@ class BlockerAccessibilityService : AccessibilityService() {
       is BlockDecision.Hide -> hideCover()
       is BlockDecision.Cover -> {
         currentCover = decision
+        messagesLabels = Shortcut.messagesTabLabels(policy, decision, inSession = session != null && session.phase != Phase.DONE)
         val section = policy.section(decision.sectionId)
         val appLabel = APP_LABELS[app.appId] ?: app.appId
         val content = if (clock != null && info != null && info.phase == Phase.WORK) {
@@ -104,7 +106,7 @@ class BlockerAccessibilityService : AccessibilityService() {
             key = "session:${decision.sectionId}:${clock.paused}:$until",
             title = if (clock.paused) "${clock.setName} is paused." else "${clock.setName}.\n$next.",
             body = if (clock.paused) "$scope while it's paused." else "$scope until then.",
-            note = null, noteBy = null, allowBypass = false,
+            note = null, noteBy = null, allowBypass = false, showMessages = messagesLabels.isNotEmpty(),
           )
         } else {
           val what = if (section == null || section.wholeApp) appLabel else "$appLabel ${section.label}"
@@ -115,6 +117,7 @@ class BlockerAccessibilityService : AccessibilityService() {
             note = decision.note,
             noteBy = decision.note?.let { "You, blocking ${section?.takeUnless { s -> s.wholeApp }?.label ?: appLabel}" },
             allowBypass = decision.allowBypass,
+            showMessages = messagesLabels.isNotEmpty(),
           )
         }
         val height = if (decision.fullScreen) null else tabBarTop
@@ -147,6 +150,32 @@ class BlockerAccessibilityService : AccessibilityService() {
     hideCover()
     val action = if (cover?.fullScreen == true) GLOBAL_ACTION_HOME else GLOBAL_ACTION_BACK
     performGlobalAction(action)
+  }
+
+  /** Taps the app's Messages tab under the cover. */
+  private fun goToMessages() {
+    val labels = messagesLabels.map { it.trim().lowercase() }
+    val pkg = currentPackage ?: return
+    val root = findRoot(pkg) ?: return
+    val queue = ArrayDeque<AccessibilityNodeInfo>().apply { add(root) }
+    var seen = 0
+    while (queue.isNotEmpty() && seen++ < MAX_NODES) {
+      val n = queue.removeFirst()
+      if (!n.isVisibleToUser) continue
+      val names = listOfNotNull(n.contentDescription, n.text).map { it.toString().trim().lowercase() }
+      if (names.any { it in labels }) {
+        var target: AccessibilityNodeInfo? = n
+        while (target != null && !target.isClickable) target = target.parent
+        if (target?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) {
+          hideCover()
+          refresh()
+        }
+        Log.i(TAG, "go to messages: tapped=${target != null}")
+        return
+      }
+      for (i in 0 until n.childCount) n.getChild(i)?.let(queue::add)
+    }
+    Log.i(TAG, "go to messages: no tab labelled $labels")
   }
 
   private fun letMeIn() {

@@ -23,6 +23,8 @@ data class CoverContent(
   val note: String?,
   val noteBy: String?,
   val allowBypass: Boolean,
+  /** Offer "Go to Messages" (the app's Messages tab is open). */
+  val showMessages: Boolean = false,
 )
 
 /**
@@ -33,6 +35,7 @@ class BlockOverlay(
   private val service: AccessibilityService,
   private val onGoBack: () -> Unit,
   private val onLetMeIn: () -> Unit,
+  private val onGoToMessages: () -> Unit,
 ) {
   private val wm = service.getSystemService(WindowManager::class.java)
   private val handler = Handler(Looper.getMainLooper())
@@ -130,7 +133,10 @@ class BlockOverlay(
       letMeIn.setOnClickListener { onLetMeIn() }
       root.addView(letMeIn, lp())
     }
-    root.addView(button("Go back", primary = true).apply { setOnClickListener { onGoBack() } }, lp())
+    if (c.showMessages) {
+      root.addView(button("Go to Messages", primary = true).apply { setOnClickListener { onGoToMessages() } }, lp())
+    }
+    root.addView(button("Go back", primary = !c.showMessages).apply { setOnClickListener { onGoBack() } }, lp())
     return root
   }
 
