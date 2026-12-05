@@ -2,9 +2,11 @@ package expo.modules.focusblocker
 
 import android.accessibilityservice.AccessibilityService
 import android.graphics.Rect
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
@@ -37,6 +39,11 @@ class BlockerAccessibilityService : AccessibilityService() {
   override fun onInterrupt() = Unit
 
   override fun onAccessibilityEvent(event: AccessibilityEvent) {
+    if (event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
+      // A window opened, closed or moved (a Reel viewer, a story, a dialog): look at the app in front again.
+      if (currentPackage != null) schedule()
+      return
+    }
     val pkg = event.packageName?.toString() ?: return
     if (pkg == packageName) return // our own block screen
     val covered = pkg in store.policy.allPackages
@@ -50,6 +57,10 @@ class BlockerAccessibilityService : AccessibilityService() {
       return
     }
     currentPackage = pkg
+    schedule()
+  }
+
+  private fun schedule() {
     handler.removeCallbacks(evaluate)
     handler.postDelayed(evaluate, DEBOUNCE_MS)
   }
@@ -64,7 +75,7 @@ class BlockerAccessibilityService : AccessibilityService() {
     val pkg = currentPackage ?: return hideCover()
     val policy = store.policy
     val app = policy.appForPackage(pkg) ?: return hideCover()
-    val root = findRoot(pkg) ?: return
+    val root = findRoot(pkg) ?: return Unit.also { Log.i(TAG, "pkg=$pkg: no window root, cover unchanged") }
     val nodes = ArrayList<NodeInfo>(MAX_NODES)
     val tabBarTop = collect(root, nodes, app.tabBarViewIds)
 
@@ -77,6 +88,7 @@ class BlockerAccessibilityService : AccessibilityService() {
     val decision = Decision.decide(policy, pkg, matched, session, allowances, now)
 
     scheduleRecheck(now, info, allowances, app.appId)
+    Log.i(TAG, "pkg=$pkg root=${root.packageName} nodes=${nodes.size} tabTop=$tabBarTop matched=$matched -> $decision")
 
     when (decision) {
       is BlockDecision.Hide -> hideCover()
@@ -107,6 +119,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         }
         val height = if (decision.fullScreen) null else tabBarTop
         overlay.show(content, height)
+        Log.i(TAG, "cover ${decision.sectionId} height=$height key=${content.key}")
       }
     }
   }
@@ -145,12 +158,19 @@ class BlockerAccessibilityService : AccessibilityService() {
     refresh()
   }
 
+  /**
+   * The app's window as it is now. The framework caches nodes and windows for the service and only refreshes them on
+   * the events it delivers, so a cached tree can still show a screen the user already left (a Reel, a story). Drop
+   * the cache first where Android allows it, and refresh the root either way.
+   */
   private fun findRoot(pkg: String): AccessibilityNodeInfo? {
-    rootInActiveWindow?.let { if (it.packageName?.toString() == pkg) return it }
-    return windows
-      .filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
-      .mapNotNull { it.root }
-      .firstOrNull { it.packageName?.toString() == pkg }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) clearCache()
+    val root = rootInActiveWindow?.takeIf { it.packageName?.toString() == pkg }
+      ?: windows // top-most first
+        .filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
+        .mapNotNull { it.root }
+        .firstOrNull { it.packageName?.toString() == pkg }
+    return root?.takeIf { it.refresh() }
   }
 
   /** Breadth-first walk (capped); returns the top of the tab bar in screen pixels if one was found. */
@@ -161,7 +181,9 @@ class BlockerAccessibilityService : AccessibilityService() {
     while (queue.isNotEmpty() && out.size < MAX_NODES) {
       val n = queue.removeFirst()
       val id = n.viewIdResourceName
-      out += NodeInfo(id, n.contentDescription?.toString(), n.text?.toString(), n.isSelected)
+      // A pager keeps neighbouring pages (Reels next to Messages) in the tree, off screen: skip them and their children.
+      if (!n.isVisibleToUser) continue
+      out += NodeInfo(id, n.contentDescription?.toString(), n.text?.toString(), n.isSelected, visible = true)
       if (tabTop == null && id != null && id in tabBarIds) {
         n.getBoundsInScreen(rect)
         if (rect.height() > 0) tabTop = rect.top
@@ -174,6 +196,7 @@ class BlockerAccessibilityService : AccessibilityService() {
   private fun isSystemUi(pkg: String) = pkg == "com.android.systemui" || pkg.startsWith("com.samsung.android.app.cocktail")
 
   companion object {
+    private const val TAG = "FocusBlocker"
     private const val DEBOUNCE_MS = 150L
     private const val MAX_NODES = 400
     const val ALLOWANCE_MS = 300_000L

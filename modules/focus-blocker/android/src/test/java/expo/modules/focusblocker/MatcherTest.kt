@@ -7,8 +7,8 @@ import org.junit.Test
 class MatcherTest {
   private val policy = TestPolicy.policy
 
-  private fun node(viewId: String? = null, desc: String? = null, text: String? = null, selected: Boolean = false) =
-    NodeInfo(viewId, desc, text, selected)
+  private fun node(viewId: String? = null, desc: String? = null, text: String? = null, selected: Boolean = false, visible: Boolean = true) =
+    NodeInfo(viewId, desc, text, selected, visible)
 
   @Test fun parsesTheJsPolicy() {
     assertEquals(6, policy.apps.size)
@@ -43,6 +43,12 @@ class MatcherTest {
 
   @Test fun instagramMessagesTabIsNotTheHomeFeed() {
     assertEquals(setOf("instagram.messages"), Matcher.match(policy, "com.instagram.android", instagramTabBar("Message")))
+  }
+
+  @Test fun offScreenPagesDoNotMatch() {
+    // Instagram keeps the Reels page loaded next to Messages; it is in the tree but not visible.
+    val nodes = instagramTabBar("Message") + node(viewId = "com.instagram.android:id/clips_viewer_view_pager", visible = false)
+    assertEquals(setOf("instagram.messages"), Matcher.match(policy, "com.instagram.android", nodes))
   }
 
   @Test fun instagramEachTabMatchesOnlyItsOwnSection() {

@@ -50,7 +50,10 @@ class BlockOverlay(
       WindowManager.LayoutParams.MATCH_PARENT,
       heightPx ?: WindowManager.LayoutParams.MATCH_PARENT,
       WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-      WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+      // NOT_FOCUSABLE: the app underneath keeps input focus, so its back gesture, keyboard and accessibility tree
+      // stay its own.
+      WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
       PixelFormat.OPAQUE,
     ).apply { gravity = Gravity.TOP }
     wm.addView(root, params)
