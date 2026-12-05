@@ -1,13 +1,15 @@
 import type { AppDetection } from './types';
 
-// TODO(capture): placeholder matchers; Task 11 replaces them with ids captured on the phone.
+// Captured on the Xiaomi 14T (X, Dec 2026): no view ids on tabs. The selected flag sits on an unlabelled box and the
+// tab's name on a child inside it. Top row: "For you" / "Following"; bottom bar: "Home" / "Explore" / "Grok" /
+// "Notifications tab" / "Messages".
 export const x: AppDetection = {
   appId: 'x',
-  tabBarViewIds: ['com.twitter.android:id/bottom_navigation'],
+  tabBarViewIds: [],
   sections: {
     'x.foryou': { selectedTabLabels: ['For you'] },
     'x.following': { selectedTabLabels: ['Following'] },
-    'x.explore': { selectedTabLabels: ['Search and Explore'] },
-    'x.messages': { selectedTabLabels: ['Direct Messages'] },
+    'x.explore': { selectedTabLabels: ['Explore'] },
+    'x.messages': { selectedTabLabels: ['Messages'] },
   },
 };

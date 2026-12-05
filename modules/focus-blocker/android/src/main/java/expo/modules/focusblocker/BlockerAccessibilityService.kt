@@ -121,7 +121,7 @@ class BlockerAccessibilityService : AccessibilityService() {
             showMessages = messagesLabels.isNotEmpty(),
           )
         }
-        val area = CoverArea.of(decision.fullScreen, tabBarTop, Matcher.selectedTab(policy, pkg, nodes), screenHeight())
+        val area = CoverArea.of(decision.fullScreen, tabBarTop, nodes.filter { it.selected && it.visible }, screenHeight())
         overlay.show(content, area)
         Log.i(TAG, "cover ${decision.sectionId} area=$area key=${content.key}")
       }
@@ -210,6 +210,19 @@ class BlockerAccessibilityService : AccessibilityService() {
     return root?.takeIf { it.refresh() }
   }
 
+  /** Names of the nodes inside [n] (a few levels, capped), for selected boxes without a name of their own. */
+  private fun labelsInside(n: AccessibilityNodeInfo): List<String> {
+    val labels = ArrayList<String>()
+    val queue = ArrayDeque<Pair<AccessibilityNodeInfo, Int>>().apply { add(n to 0) }
+    var seen = 0
+    while (queue.isNotEmpty() && seen++ < 20) {
+      val (node, depth) = queue.removeFirst()
+      if (node !== n) listOfNotNull(node.contentDescription, node.text).map { it.toString() }.filterTo(labels) { it.isNotBlank() }
+      if (depth < 3) for (i in 0 until node.childCount) node.getChild(i)?.let { queue.add(it to depth + 1) }
+    }
+    return labels
+  }
+
   /** Breadth-first walk (capped); returns the top of the tab bar in screen pixels if one was found. */
   private fun collect(root: AccessibilityNodeInfo, out: MutableList<NodeInfo>, tabBarIds: List<String>): Int? {
     val queue = ArrayDeque<AccessibilityNodeInfo>().apply { add(root) }
@@ -221,7 +234,10 @@ class BlockerAccessibilityService : AccessibilityService() {
       // A pager keeps neighbouring pages (Reels next to Messages) in the tree, off screen: skip them and their children.
       if (!n.isVisibleToUser) continue
       n.getBoundsInScreen(rect)
-      out += NodeInfo(id, n.contentDescription?.toString(), n.text?.toString(), n.isSelected, visible = true, top = rect.top, bottom = rect.bottom)
+      val desc = n.contentDescription?.toString()
+      val text = n.text?.toString()
+      val children = if (n.isSelected && desc.isNullOrBlank() && text.isNullOrBlank()) labelsInside(n) else emptyList()
+      out += NodeInfo(id, desc, text, n.isSelected, visible = true, top = rect.top, bottom = rect.bottom, childLabels = children)
       if (tabTop == null && id != null && id in tabBarIds && rect.height() > 0) tabTop = rect.top
       for (i in 0 until n.childCount) n.getChild(i)?.let(queue::add)
     }

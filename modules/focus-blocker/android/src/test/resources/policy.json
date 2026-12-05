@@ -16,19 +16,14 @@
         "com.zhiliaoapp.musically",
         "com.ss.android.ugc.trill"
       ],
-      "tabBarViewIds": [
-        "com.zhiliaoapp.musically:id/main_bottom_tab",
-        "com.ss.android.ugc.trill:id/main_bottom_tab"
-      ]
+      "tabBarViewIds": []
     },
     {
       "appId": "facebook",
       "packages": [
         "com.facebook.katana"
       ],
-      "tabBarViewIds": [
-        "com.facebook.katana:id/tab_bar"
-      ]
+      "tabBarViewIds": []
     },
     {
       "appId": "messenger",
@@ -42,18 +37,14 @@
       "packages": [
         "com.twitter.android"
       ],
-      "tabBarViewIds": [
-        "com.twitter.android:id/bottom_navigation"
-      ]
+      "tabBarViewIds": []
     },
     {
       "appId": "linkedin",
       "packages": [
         "com.linkedin.android"
       ],
-      "tabBarViewIds": [
-        "com.linkedin.android:id/bottom_navigation"
-      ]
+      "tabBarViewIds": []
     }
   ],
   "sections": [
@@ -292,7 +283,7 @@
       "wholeApp": false,
       "matcher": {
         "selectedTabLabels": [
-          "Search and Explore"
+          "Explore"
         ]
       }
     },
@@ -304,7 +295,7 @@
       "wholeApp": false,
       "matcher": {
         "selectedTabLabels": [
-          "Direct Messages"
+          "Messages"
         ]
       }
     },
@@ -347,8 +338,8 @@
       "isMessages": true,
       "wholeApp": false,
       "matcher": {
-        "contentDescriptions": [
-          "Messaging"
+        "viewIds": [
+          "com.linkedin.android:id/conversation_list_container"
         ]
       }
     }

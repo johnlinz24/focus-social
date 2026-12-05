@@ -24,8 +24,8 @@ class MatcherTest {
   }
 
   @Test fun matchesOnContentDescriptionIgnoringCase() {
-    val matched = Matcher.match(policy, "com.linkedin.android", listOf(node(desc = "messaging")))
-    assertEquals(setOf("linkedin.messaging"), matched)
+    val matched = Matcher.match(policy, "com.facebook.katana", listOf(node(desc = "story viewer")))
+    assertEquals(setOf("facebook.stories"), matched)
   }
 
   /** Instagram's tab bar as captured on the Xiaomi 14T (Instagram, Dec 2026): every tab button is always on screen. */
@@ -90,10 +90,45 @@ class MatcherTest {
     assertTrue(Matcher.match(policy, "com.facebook.katana", nodes).isEmpty())
   }
 
-  @Test fun findsTheSelectedTabForPlacingTheCover() {
-    val tab = Matcher.selectedTab(policy, "com.facebook.katana", facebookTabBar("Reels"))
-    assertEquals("Reels, tab 2 of 6", tab?.contentDescription)
-    assertEquals(281, tab?.bottom)
-    assertEquals(null, Matcher.selectedTab(policy, "com.facebook.katana", facebookTabBar("Reels").map { it.copy(selected = false) }))
+  /** TikTok as captured on the Xiaomi 14T (Dec 2026): ids obfuscated, two tab rows. */
+  private fun tiktok(top: String, bottom: String): List<NodeInfo> =
+    listOf("Friends", "Following", "For You").map { NodeInfo("android:id/text1", null, it, it == top) } +
+      listOf("Home", "Shop", "Inbox", "Profile").map { NodeInfo(null, it, null, it == bottom) }
+
+  @Test fun tiktokMatchesTheSelectedTopTabAndInbox() {
+    val pkg = "com.ss.android.ugc.trill"
+    assertEquals(setOf("tiktok.foryou"), Matcher.match(policy, pkg, tiktok("For You", "Home")))
+    assertEquals(setOf("tiktok.following"), Matcher.match(policy, pkg, tiktok("Following", "Home")))
+    assertEquals(setOf("tiktok.friends"), Matcher.match(policy, pkg, tiktok("Friends", "Home")))
+    assertEquals(setOf("tiktok.inbox"), Matcher.match(policy, pkg, listOf("Home", "Shop", "Inbox", "Profile").map { NodeInfo(null, it, null, it == "Inbox") }))
+  }
+
+  /**
+   * X as captured on the Xiaomi 14T (Dec 2026): the selected flag sits on an unlabelled box, the tab's name on a
+   * child inside it ("For you" at the top, "Home" in the bottom bar).
+   */
+  private fun xTabs(top: String?, bottom: String): List<NodeInfo> =
+    listOf("For you", "Following").map { NodeInfo(null, null, null, it == top, childLabels = listOf(it, it)) } +
+      listOf("Home", "Explore", "Grok", "Notifications tab", "Messages").map { NodeInfo(null, null, null, it == bottom, childLabels = listOf(it)) }
+
+  @Test fun xTabsMatchByTheNameInsideTheSelectedBox() {
+    val pkg = "com.twitter.android"
+    assertEquals(setOf("x.foryou"), Matcher.match(policy, pkg, xTabs("For you", "Home")))
+    assertEquals(setOf("x.following"), Matcher.match(policy, pkg, xTabs("Following", "Home")))
+    assertEquals(setOf("x.explore"), Matcher.match(policy, pkg, xTabs(null, "Explore")))
+    assertEquals(setOf("x.messages"), Matcher.match(policy, pkg, xTabs(null, "Messages")))
+  }
+
+  @Test fun linkedinHomeIsNotMessagingEvenWithTheMessagingButton() {
+    // Captured: the Home screen has the Messaging button; the inbox has conversation_list_container.
+    val li = "com.linkedin.android:id/"
+    val home = listOf(
+      node(viewId = "${li}home_messaging", desc = "messaging"),
+      node(viewId = "${li}tab_feed", desc = "Home 1 of 5", selected = true),
+      node(viewId = "${li}slim_notification_badge_label", text = "Home", selected = true),
+    )
+    assertEquals(setOf("linkedin.feed"), Matcher.match(policy, "com.linkedin.android", home))
+    val inbox = listOf(node(viewId = "${li}conversation_list_container"), node(desc = "Search messages"))
+    assertEquals(setOf("linkedin.messaging"), Matcher.match(policy, "com.linkedin.android", inbox))
   }
 }

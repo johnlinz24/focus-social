@@ -34,10 +34,15 @@ describe('rules catalog', () => {
     }
   });
 
-  it('every app with sections has a detection entry with a tab bar id', () => {
+  it('every section below the whole app has something to match on', () => {
+    // Tab bar ids are optional: most apps hide them, and the cover finds tab rows from the selected tabs instead.
     for (const app of APPS.filter((a) => a.sections.length > 1)) {
       const detection = DETECTION.find((d) => d.appId === app.id);
-      expect(detection?.tabBarViewIds.length ?? 0).toBeGreaterThan(0);
+      for (const section of app.sections.filter((s) => !s.id.endsWith('.app'))) {
+        const m = detection?.sections[section.id];
+        const lists = [m?.viewIds, m?.contentDescriptions, m?.selectedTabLabels].filter((l) => (l?.length ?? 0) > 0);
+        expect([section.id, lists.length > 0]).toEqual([section.id, true]);
+      }
     }
   });
 

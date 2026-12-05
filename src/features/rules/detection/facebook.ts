@@ -6,7 +6,7 @@ import type { AppDetection } from './types';
 // TODO(capture): stories and videos inside the feed still use guesses.
 export const facebook: AppDetection = {
   appId: 'facebook',
-  tabBarViewIds: ['com.facebook.katana:id/tab_bar'],
+  tabBarViewIds: [],
   sections: {
     'facebook.feed': { selectedTabLabels: ['Home'] },
     'facebook.reels': { selectedTabLabels: ['Video', 'Reels'] },
