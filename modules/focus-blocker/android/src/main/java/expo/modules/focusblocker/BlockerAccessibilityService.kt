@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
@@ -120,12 +121,19 @@ class BlockerAccessibilityService : AccessibilityService() {
             showMessages = messagesLabels.isNotEmpty(),
           )
         }
-        val height = if (decision.fullScreen) null else tabBarTop
-        overlay.show(content, height)
-        Log.i(TAG, "cover ${decision.sectionId} height=$height key=${content.key}")
+        val area = CoverArea.of(decision.fullScreen, tabBarTop, Matcher.selectedTab(policy, pkg, nodes), screenHeight())
+        overlay.show(content, area)
+        Log.i(TAG, "cover ${decision.sectionId} area=$area key=${content.key}")
       }
     }
   }
+
+  private fun screenHeight(): Int =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      getSystemService(WindowManager::class.java).currentWindowMetrics.bounds.height()
+    } else {
+      @Suppress("DEPRECATION") android.util.DisplayMetrics().also { getSystemService(WindowManager::class.java).defaultDisplay.getRealMetrics(it) }.heightPixels
+    }
 
   private fun hideCover() {
     currentCover = null
@@ -212,11 +220,9 @@ class BlockerAccessibilityService : AccessibilityService() {
       val id = n.viewIdResourceName
       // A pager keeps neighbouring pages (Reels next to Messages) in the tree, off screen: skip them and their children.
       if (!n.isVisibleToUser) continue
-      out += NodeInfo(id, n.contentDescription?.toString(), n.text?.toString(), n.isSelected, visible = true)
-      if (tabTop == null && id != null && id in tabBarIds) {
-        n.getBoundsInScreen(rect)
-        if (rect.height() > 0) tabTop = rect.top
-      }
+      n.getBoundsInScreen(rect)
+      out += NodeInfo(id, n.contentDescription?.toString(), n.text?.toString(), n.isSelected, visible = true, top = rect.top, bottom = rect.bottom)
+      if (tabTop == null && id != null && id in tabBarIds && rect.height() > 0) tabTop = rect.top
       for (i in 0 until n.childCount) n.getChild(i)?.let(queue::add)
     }
     return tabTop

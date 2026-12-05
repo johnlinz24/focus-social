@@ -28,8 +28,8 @@ data class CoverContent(
 )
 
 /**
- * The block screen: a TYPE_ACCESSIBILITY_OVERLAY window from the top of the screen down to [heightPx] (the top of the
- * app's tab bar), or the full screen when [heightPx] is null. Touches below it reach the app, so the tab bar works.
+ * The block screen: a TYPE_ACCESSIBILITY_OVERLAY window over a [CoverArea] that leaves the app's tab bar (at the top
+ * or the bottom) uncovered, or the full screen. Touches outside it reach the app, so the tab bar works.
  */
 class BlockOverlay(
   private val service: AccessibilityService,
@@ -40,28 +40,31 @@ class BlockOverlay(
   private val wm = service.getSystemService(WindowManager::class.java)
   private val handler = Handler(Looper.getMainLooper())
   private var view: View? = null
-  private var shown: Pair<CoverContent, Int?>? = null
+  private var shown: Pair<CoverContent, CoverArea>? = null
   private var countdown: Runnable? = null
 
   val isShowing: Boolean get() = view != null
 
-  fun show(content: CoverContent, heightPx: Int?) {
-    if (shown == content to heightPx) return
+  fun show(content: CoverContent, area: CoverArea) {
+    if (shown == content to area) return
     hide()
-    val root = build(content)
+    val root = build(content, belowTabs = area.top > 0)
     val params = WindowManager.LayoutParams(
       WindowManager.LayoutParams.MATCH_PARENT,
-      heightPx ?: WindowManager.LayoutParams.MATCH_PARENT,
+      area.height ?: WindowManager.LayoutParams.MATCH_PARENT,
       WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
       // NOT_FOCUSABLE: the app underneath keeps input focus, so its back gesture, keyboard and accessibility tree
       // stay its own.
       WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
       PixelFormat.OPAQUE,
-    ).apply { gravity = Gravity.TOP }
+    ).apply {
+      gravity = Gravity.TOP
+      y = area.top
+    }
     wm.addView(root, params)
     view = root
-    shown = content to heightPx
+    shown = content to area
   }
 
   fun hide() {
@@ -96,11 +99,11 @@ class BlockOverlay(
     }
   }
 
-  private fun build(c: CoverContent): View {
+  private fun build(c: CoverContent, belowTabs: Boolean): View {
     val root = LinearLayout(service).apply {
       orientation = LinearLayout.VERTICAL
       setBackgroundColor(color(R.color.fb_paper))
-      setPadding(dp(24), dp(72), dp(24), dp(24))
+      setPadding(dp(24), dp(if (belowTabs) 32 else 72), dp(24), dp(24))
       isClickable = true
     }
     root.addView(text(c.title, 26f, R.color.fb_ink, Typeface.BOLD))

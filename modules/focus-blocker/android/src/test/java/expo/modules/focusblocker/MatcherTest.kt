@@ -69,4 +69,31 @@ class MatcherTest {
   @Test fun unknownPackageMatchesNothing() {
     assertTrue(Matcher.match(policy, "com.android.chrome", listOf(node(text = "Reels", selected = true))).isEmpty())
   }
+
+  /** Facebook's tab bar as captured on the Xiaomi 14T (Dec 2026): at the top, ids hidden, "Name, tab N of 6" labels. */
+  private fun facebookTabBar(selected: String): List<NodeInfo> =
+    listOf("Home", "Reels", "Friends", "Marketplace", "Notifications", "Profile").mapIndexed { i, name ->
+      NodeInfo("com.facebook.katana:id/(name removed)", "$name, tab ${i + 1} of 6", null, name == selected, top = 138, bottom = 281)
+    }
+
+  @Test fun facebookTabLabelsMatchWithTheirPosition() {
+    val pkg = "com.facebook.katana"
+    assertEquals(setOf("facebook.reels"), Matcher.match(policy, pkg, facebookTabBar("Reels")))
+    assertEquals(setOf("facebook.feed"), Matcher.match(policy, pkg, facebookTabBar("Home")))
+    assertEquals(setOf("facebook.marketplace"), Matcher.match(policy, pkg, facebookTabBar("Marketplace")))
+    assertTrue(Matcher.match(policy, pkg, facebookTabBar("Friends")).isEmpty())
+  }
+
+  @Test fun aLabelOnlyMatchesTheWholeName() {
+    // "Home" must not match a tab called "Home and away, tab 1 of 2".
+    val nodes = listOf(node(desc = "Home and away, tab 1 of 2", selected = true))
+    assertTrue(Matcher.match(policy, "com.facebook.katana", nodes).isEmpty())
+  }
+
+  @Test fun findsTheSelectedTabForPlacingTheCover() {
+    val tab = Matcher.selectedTab(policy, "com.facebook.katana", facebookTabBar("Reels"))
+    assertEquals("Reels, tab 2 of 6", tab?.contentDescription)
+    assertEquals(281, tab?.bottom)
+    assertEquals(null, Matcher.selectedTab(policy, "com.facebook.katana", facebookTabBar("Reels").map { it.copy(selected = false) }))
+  }
 }
